@@ -1,0 +1,55 @@
+# Álgebra Linear I · 3º estágio
+
+Material de estudo interativo para o 3º estágio de Álgebra Linear I (aulas 20 a 27): transformações lineares, núcleo e imagem, matrizes de transformações, autovalores, diagonalização e polinômio minimal.
+
+**Criado por Ícaro Pinto Lira.**
+
+## O que tem no site
+
+| Seção | Conteúdo |
+| --- | --- |
+| **Mapa** | Mapa mental com 37 conceitos. Cada conceito abre uma página com mini mapa, definição, animação interativa, propriedades, passo a passo, exemplo do professor, teste rápido, vídeo da professora e as questões de prova em que ele caiu. |
+| **Apostila** | Todo o texto de estudo, aula por aula, com os exemplos do professor, receitas de prova e exercícios com gabarito. |
+| **Quadro** | As 8 aulas lado a lado com os exemplos em post-its, mapas mentais e o roteiro "diagonaliza ou não?". |
+| **Treino** | Calculadora de autovalores e diagonalização, visualizador 2D, flashcards, quiz, passo a passo e o jogo "linear ou não?". |
+| **Provas** | Provas do 3º estágio de 2025.2 (manhã, tarde e reposições) com a folha original, as questões destacadas e a resolução passo a passo comentada, além de um simulado inédito. |
+
+Tem vários temas de cor (claro, escuro, papel, quadro-negro e alto contraste) e funciona no celular.
+
+## Rodar localmente
+
+É um site estático: não precisa instalar nada nem compilar.
+
+```bash
+python3 -m http.server 8000
+# abra http://localhost:8000
+```
+
+## Publicar no Vercel
+
+1. Em [vercel.com/new](https://vercel.com/new), importe este repositório.
+2. Framework Preset: **Other**. Deixe Build Command e Output Directory vazios (a raiz do repositório é o site).
+3. Clique em **Deploy**.
+
+Cada push na branch `main` publica uma nova versão.
+
+## Estrutura
+
+```
+index.html      página principal (mapa, páginas dos conceitos e navegação)
+views.css       estilos da apostila, quadro, treino e provas
+data.js         conceitos do mapa (texto, passos, exemplos do professor)
+extra.js        definições, propriedades, testes rápidos e vídeos de cada conceito
+viz.js          animações e visualizações interativas
+calc.js         calculadora de autovalores com frações exatas
+views.js        apostila, quadro, treino e provas
+apostila.js     texto da apostila
+treino.js       flashcards, quiz e passo a passo
+provas.js       provas com resolução comentada
+provas/         imagens das folhas de prova
+```
+
+## Créditos
+
+- Vídeos de apoio: playlist [Álgebra Linear](https://www.youtube.com/playlist?list=PLmtT_GZAQdt-9QNWJw1vzJldnuyGmdidq) no YouTube.
+- Exemplos e notação seguem as videoaulas do 3º estágio de Álgebra Linear I (UFCG).

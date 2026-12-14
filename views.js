@@ -1,0 +1,158 @@
+/* Vistas extras: apostila, quadro, treino e provas */
+(function(){
+const A=()=>window.APP;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=s=>{let h=esc(s);
+ h=h.replace(/⟦([^⟧]+)⟧/g,(m,b)=>{const rows=b.split(';').map(r=>r.trim().split(/\s+/));const n=Math.max(...rows.map(r=>r.length));return `<span class="pm"><span class="pg" style="grid-template-columns:repeat(${n},auto)">${rows.map(r=>r.map(x=>`<span>${x}</span>`).join('')).join('')}</span></span>`});
+ h=h.replace(/\]\^([αβγ])_([αβγ])/g,']<span class="ix"><span>$1</span><span>$2</span></span>');
+ h=h.replace(/\]_([αβγ])/g,']<sub>$1</sub>');
+ h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return h};
+const go=id=>{const e=document.getElementById(id);if(e){e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1600)}};
+const band=(t,sub,cor,extra)=>`<div class="band" style="--c:${cor}"><div class="in"><div style="flex:1 1 320px"><a class="back" href="#">← mapa</a><h1>${esc(t)}</h1></div>${sub?`<span class="badge">${esc(sub)}</span>`:''}${extra||''}</div></div>`;
+const cchips=ids=>ids.filter(i=>A().byId[i]).map(i=>A().chip(A().byId[i])).join('');
+let LS={};try{LS=JSON.parse(localStorage.getItem('al-treino')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('al-treino',JSON.stringify(LS))}catch(e){}};
+
+/* ---------- mapas mentais e fluxograma (também usados dentro da apostila) ---------- */
+const MM={
+ tl:{t:'Transformações lineares',s:'aulas 20 a 24',c:'var(--blue)',b:[
+  ['Definição (aula 20)','T(u+v) = T(u)+T(v), T(λu) = λT(u). T(0) = 0 só serve para descartar. Fica definida pelos valores numa base.',['transformacao-linear','linear-ou-nao','tl-pela-base'],'var(--green)'],
+  ['Operações (aula 22)','T+S, αT e S∘T são lineares. Operador: Tⁿ e p(T) = a0I + a1T + … S∘T ≠ T∘S em geral.',['soma-e-escalar','composicao','polinomio-de-operador'],'var(--orange)'],
+  ['Isomorfismo (aulas 21 e 24)','Bijetora; leva base em base. T iso ⇔ det [T] ≠ 0 (qualquer base). [T⁻¹]^β_α = ([T]^α_β)⁻¹.',['isomorfismo','injetora-sobrejetora','composicao-por-matriz'],'var(--yellow)'],
+  ['Núcleo e imagem (aula 21)','N(T) = {v : T(v) = 0}, Im(T) = {T(v)}. dim V = dim N(T) + dim Im(T). Injetora ⇔ N(T) = {0}.',['nucleo','imagem','teorema-nucleo-imagem'],'var(--coral)'],
+  ['Matriz [T]^α_β (aula 23)','Coluna j = [T(vj)] na base β. [T(v)]_β = [T]^α_β·[v]_α. dim Im = posto; dim N = colunas − posto.',['matriz-de-t','da-matriz-para-a-tl','coordenadas-de-tv','dimensoes-pela-matriz'],'var(--blue)'],
+  ['Semelhança (aula 24)','B = P·A·P⁻¹. [T]_β = [I]^α_β·[T]_α·[I]^β_α. Mesmos det, traço, posto e p(t).',['semelhanca','mudanca-de-base'],'var(--purple)']]},
+ auto:{t:'Autovalores e diagonalização',s:'aulas 25 a 27',c:'var(--purple)',b:[
+  ['Autovalor e autovetor (25)','T(v) = λv com v ≠ 0. λ pode ser 0; v nunca é 0. T não tira v da sua reta.',['autovalor-autovetor'],'var(--green)'],
+  ['Achar autovetores (25)','Resolva (λI − [T]_α)X = 0; v = x1v1 + … + xnvn, sem o vetor 0. Grau 3: divisores + Briot-Ruffini.',['sistema-homogeneo','briot-ruffini'],'var(--orange)'],
+  ['Diagonalização (26)','Base de autovetores ⇔ Σ mg = n. n autovalores distintos ⇒ sim. [T]_β = diag(autovalores).',['diagonalizacao'],'var(--yellow)'],
+  ['Polinômio característico (25)','p(t) = det(tI − [T]_α). Não depende da base. Autovalores = raízes de p(t).',['polinomio-caracteristico'],'var(--coral)'],
+  ['Autoespaço (26)','Vλ = N(λI − [T]), inclui o 0. ma = expoente de (t − λ) em p; mg = dim Vλ ≤ ma.',['autoespaco'],'var(--blue)'],
+  ['Polinômio minimal (27)','Cayley–Hamilton: p([T]) = 0. Mônico de menor grau que anula. Diagonaliza ⇔ sem raiz repetida.',['polinomio-minimal','cayley-hamilton'],'var(--purple)']]}};
+const mindmap=k=>{const m=MM[k],cls=['l1','l2','l3','r1','r2','r3'];return `<div class="cmap mm"><svg aria-hidden="true"></svg><div class="cn" style="--c:${m.c}"><b>${esc(m.t)}</b><small>${esc(m.s)}</small></div>${m.b.map((b,i)=>`<div class="br ${cls[i]}" style="--b:${b[3]}"><span class="tab">${fmt(b[0])}</span>${fmt(b[1])}<span class="mini">${b[2].map(r=>`<a href="#${r}">${esc(A().byId[r].t)}</a>`).join('')}</span></div>`).join('')}</div>`};
+const mmAll=()=>`<div class="mmall">${A().SECS.map(s=>`<div class="mms" style="--c:${s.c}"><b>${esc(s.t)}</b><span class="mini">${A().C.filter(c=>c.sec===s.id).map(c=>`<a href="#${c.id}">${esc(c.t)}</a>`).join('')}</span></div>`).join('')}<a class="mmgo" href="#">Abrir o mapa mental interativo →</a></div>`;
+const fluxo=()=>`<div class="flow">
+ <div class="fr"><div class="fn">Calcule p(t) = det(tI − [T]<sub>α</sub>) e fatore</div></div><div class="fa">↓</div>
+ <div class="fr"><div class="fn dm">p(t) tem n raízes reais (contando repetições)?</div><div class="fbr no"><span>não</span>Não diagonaliza em ℝ</div></div><div class="fa">↓ <span>sim</span></div>
+ <div class="fr"><div class="fn dm">As n raízes são distintas?</div><div class="fbr yes"><span>sim</span>Diagonaliza! (n autovalores distintos)</div></div><div class="fa">↓ <span>não</span></div>
+ <div class="fr"><div class="fn">Para cada λ repetido: mg(λ) = n − posto(λI − [T]<sub>α</sub>)</div></div><div class="fa">↓</div>
+ <div class="fr"><div class="fn dm">mg = ma em todos os autovalores?</div><div class="fbr no"><span>não</span>Não diagonaliza</div></div><div class="fa">↓ <span>sim</span></div>
+ <div class="fr"><div class="fn ok"><b>Diagonaliza:</b> [T]<sub>β</sub> = diag(λ1, …, λn), β = autovetores (na mesma ordem)</div></div>
+ <p class="fnote">Atalho da aula 27: se (t − λ1)…(t − λr), com os autovalores distintos sem repetir, anula [T]<sub>α</sub>, diagonaliza; senão, não. Nenhum sistema precisa ser resolvido.</p></div>`;
+function drawMaps(root){root.querySelectorAll('.cmap.mm').forEach(box=>{const f=()=>{const svg=box.querySelector('svg');if(!svg||getComputedStyle(svg).display==='none')return;const B=box.getBoundingClientRect(),cn=box.querySelector('.cn').getBoundingClientRect();let h='';box.querySelectorAll('.br').forEach(b=>{const r=b.getBoundingClientRect(),left=r.left>cn.right-1;const x1=(left?cn.right:cn.left)-B.left,y1=cn.top+cn.height/2-B.top,x2=(left?r.left:r.right)-B.left,y2=r.top+r.height/2-B.top,mx=(x1+x2)/2;h+=`<path d="M${x1} ${y1} C${mx} ${y1},${mx} ${y2},${x2} ${y2}" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="6" fill="${b.style.getPropertyValue('--b')}" stroke="var(--line)" stroke-width="2.5"/>`});svg.innerHTML=h};const ro=new ResizeObserver(f);ro.observe(box);RO.push(ro)})}
+let RO=[];
+
+/* ---------- KaTeX (opcional) ---------- */
+let KT=0;function katex(cb){if(window.katex)return cb();if(KT)return;KT=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js';s.onload=cb;document.head.appendChild(s)}
+const texPlain=t=>t.replace(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g,(m,b)=>'⟦'+b.trim().split('\\\\').map(r=>r.split('&').map(x=>x.trim().replace(/\s+/g,'')).join(' ')).join('; ')+'⟧').replace(/\\(qquad|quad|,|;|!)/g,'  ').replace(/\\text\{([^}]*)\}/g,'$1').replace(/\\operatorname\{([^}]*)\}/g,'$1').replace(/\\(Big|big)[|]/g,'|').replace(/\\(Big|big)/g,'').replace(/\\dim/g,'dim').replace(/\\det/g,'det').replace(/\\circ/g,'∘').replace(/\\cdots/g,'⋯').replace(/\\lambda/g,'λ').replace(/\\alpha/g,'α').replace(/\\beta/g,'β').replace(/\\gamma/g,'γ').replace(/\\neq/g,'≠').replace(/\\iff|\\Longleftrightarrow/g,'⇔').replace(/\\Longrightarrow/g,'⇒').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'($1)/($2)').replace(/\^\{-1\}/g,'⁻¹').replace(/\^\{k\}|\^k/g,'ᵏ').replace(/\^2/g,'²').replace(/_\{([^}]*)\}/g,'_$1').replace(/\^\{([^}]*)\}/g,'^$1').replace(/[{}]/g,'').replace(/\\/g,'');
+function renderTex(root){const list=root.querySelectorAll('.tex');list.forEach(d=>{d.innerHTML=fmt(texPlain(APOST.tex[+d.dataset.i]))});katex(()=>{list.forEach(d=>{try{window.katex.render(APOST.tex[+d.dataset.i],d,{displayMode:true,throwOnError:false})}catch(e){}})})}
+
+/* ---------- APOSTILA ---------- */
+function apostila(el){el.innerHTML=band('Apostila completa','3º estágio · aulas 20 a 27','var(--green)')+
+ `<p class="lead">Todo o texto de estudo, aula por aula, com os exemplos do professor, receitas de prova e exercícios com gabarito. As linhas <b>🎨 Veja visualmente</b> abrem a explicação interativa de cada conceito.</p>
+ <nav class="jump" aria-label="Seções da apostila">${APOST.toc.map((t,i)=>`<button type="button" data-go="ap-${i}">${esc(t.replace(/ — .*/,''))}</button>`).join('')}</nav>
+ <article class="ap">${APOST.html}</article>`;
+ const ap=el.querySelector('.ap');
+ ap.querySelectorAll('.emb').forEach(d=>{const k=d.dataset.emb;d.className='box emb';d.innerHTML=k==='fluxo'?'<h2>Roteiro de diagonalização</h2>'+fluxo():k==='mm-tl'?'<h2>Mapa mental · aulas 20 a 24</h2>'+mindmap('tl'):'<h2>Mapa mental do 3º estágio</h2>'+mmAll()});
+ ap.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+ renderTex(ap);drawMaps(el)}
+
+/* ---------- QUADRO ---------- */
+const AULAS=[
+ [20,'Transformações lineares','T(u+v) = T(u)+T(v), T(λu) = λT(u)','48 min',2,['T(u) = 2u é linear. Toda TL ℝ → ℝ é T(u) = αu, com α = T(1)','T(u) = u² NÃO é linear: (u+v)² ≠ u² + v²','T(x, y) = (2x, 0, x + y) é linear (prova completa)','T(x, y, z) = (x + 1, y + z): T(0) = (1, 0) ≠ 0 ⇒ não é linear','T_A(v) = A·v: toda matriz dá uma TL. No plano: expansão, reflexões, rotação θ, cisalhamento','T(1, 0) = (2, −1, 0), T(0, 1) = (0, 0, 1) ⇒ T(x, y) = (2x, −x, y)','T(−1, 1) = (3, 2, 1), T(0, 1) = (1, 1, 0) ⇒ T(x, y) = (−2x + y, −x + y, −x)']],
+ [21,'Núcleo e imagem','dim V = dim N + dim Im','47 min',3,['T(x, y) = x + y: N = [(1, −1)], Im = ℝ; 1 + 1 = 2','T(x, y, z) = (x, 2y, 0): Im = [(1, 0, 0), (0, 2, 0)], N = [(0, 0, 1)]','5 propriedades: injetora ⇔ N = {0}; teorema N + Im; dims iguais ⇒ inj ⇔ sobre; iso leva base em base; inversa é iso','T(x) = (x, 0): injetora, não sobrejetora ((0, 1) ∉ Im)','MODELO: T = (x − 2y, z, x + y) é iso; T⁻¹ = ((x + 2z)/3, (z − x)/3, y)']],
+ [22,'Operações com TLs','soma, composição, p(T)','47 min',4,['T = (x − 2y, z, x + y), T′ = (x, 2y, 0): T + T′ = (2x − 2y, 2y + z, x + y); 5T; −2T′','T(x) = (0, x, 0), S = (x − 2y, z, x + y): S∘T(x) = (−2x, 0, x)','p(t) = 2 + t + t², T = (0, x, y): p(T) = (2x, x + 2y, x + y + 2z)','T = (2x, 4x − y, 2x + 3y − z): T⁻¹ = (x/2, 2x − y, 7x − 3y − z); T² = (4x, 4x + y, 14x − 6y + z)']],
+ [23,'TLs e matrizes','coluna j = [T(vj)] na base β','53 min',5,['Matriz → TL em P2: T_A(x + yt + zt²) = (x − 4y + 8z, 3x − 2y + 3z)','TL → matriz: α = {(1,1,1), (1,1,0), (1,0,0)}, β = {(1,3), (1,4)} ⇒ ⟦3 11 5; −1 −8 −3⟧','Trocou a base, trocou a matriz: não mude a base nem a ordem','[I]^α_β é a matriz de mudança de base','Lendo as colunas: T(x, y) = (x, −10x + 9y, −4x + 3y)','Sem a fórmula: T(2, −3) = (11, −13, 2); posto 2 ⇒ dim Im 2, dim ker 0']],
+ [24,'Composição e isomorfismo','[S∘T] = [S][T]; B = P·A·P⁻¹','42 min',6,['[S∘T] = [S][T] ⇒ (S∘T)(x, y) = (2x − 2y, 0); det 0 ⇒ não é iso','[T] = ⟦3 4; 2 3⟧: det 1 ⇒ iso; T⁻¹ = (3x − 4y, −2x + 3y)','Semelhantes: B = P·A·P⁻¹ com P = ⟦1 2; 3 4⟧','[T]_β = [I]^α_β·[T]_α·[I]^β_α (3×3) ⇒ ⟦−1 0 0; 0 2 2; 0 0 0⟧','T = (x − 2y, z, x + y), β = {(1,1,1), (1,1,0), (1,0,0)}: P = [I]^α_β e [T]_β = P[T]_αP⁻¹']],
+ [25,'Autovalores','p(t) = det(tI − [T]_α)','1h16',7,['T = (−x + y, x − y): (−3, 3) tem λ = −2; (1, 1) tem λ = 0; (1, 2) não; (0, 0) nunca','Candidatos −2, 0, ½, 6 em p = t³ − 12t² + 36t ⇒ autovalores 0 e 6','MODELO: T = (−3x + 4y, −x + 2y): p = (t + 2)(t − 1); autovetores (4y, y) e (y, y)','Em P1: T(x + yt) = y + xt: λ = ±1; −y + yt e y + yt','Grau 3: p = t(t − 6)²; λ = 0: z(½, −3/2, 1); λ = 6: y(−1, 1, 0) + z(2, 0, 1)']],
+ [26,'Diagonalização','Vλ, ma, mg; Σ mg = n','56 min',8,['Modelo da 25: V₋₂ = [(4, 1)], V₁ = [(1, 1)]; ma = mg = 1','p = t(t − 6)²: mg(6) = 2 = ma ⇒ diagonaliza; [T]_β = diag(0, 6, 6)','T = (4x + 2y, −x + y, y + 2z): p = (t − 2)²(t − 3) (Briot-Ruffini); mg(2) = 1 < 2 ⇒ NÃO diagonaliza']],
+ [27,'Polinômio minimal','sem raiz repetida ⇔ diagonaliza','51 min',9,['t² − 9 anula A = ⟦−1 2; 4 1⟧: A² = 9I','T = (2x + z, 3y + z, 3z): (t − 2)(t − 3) não anula ⇒ m = p ⇒ NÃO diagonaliza','ℝ⁴: p = (t − 3)²(t + 1)²; (A − 3I)(A + I) = 0 ⇒ m = t² − 2t − 3 ⇒ diagonaliza','ℝ⁵: p = (t − 4)⁵; m = (t − 4)³ ⇒ NÃO diagonaliza']]];
+function quadro(el){const rot=['-1.4deg','1deg','-.6deg','1.4deg','-1deg','.7deg'];
+ el.innerHTML=band('Quadro do 3º estágio','as 8 aulas lado a lado','var(--blue)')+
+ `<p class="lead">As 8 aulas em ordem: <b style="color:var(--blue)">azul</b> = transformações lineares (20–24), <b style="color:var(--purple)">roxo</b> = autovalores e diagonalização (25–27). Nos post-its, todos os exemplos que o professor resolveu nos vídeos.</p>
+ <nav class="jump"><button type="button" data-go="q-aulas">Aulas</button><button type="button" data-go="q-mapas">Mapas mentais</button><button type="button" data-go="q-fluxo">Roteiro de diagonalização</button><a class="jl" href="#treino">Treino interativo →</a></nav>
+ <section class="box" id="q-aulas"><h2>As aulas e os exemplos do professor</h2><div class="lanes">${AULAS.map(a=>{const cor=a[0]<25?'var(--blue)':'var(--purple)';return `<div class="lane" style="--c:${cor}"><button type="button" class="lh" data-ap="ap-${a[4]}"><b>Aula ${a[0]}</b><span>${esc(a[1])}</span><small>${fmt(a[2])}</small><i>${esc(a[3])} · abrir na apostila</i></button>${a[5].map((t,i)=>`<div class="pit" style="--rt:${rot[i%6]}">${fmt(t)}</div>`).join('')}</div>`}).join('')}</div></section>
+ <section class="box" id="q-mapas"><h2>Mapas mentais</h2>${mindmap('tl')}<div style="height:30px"></div>${mindmap('auto')}</section>
+ <section class="box" id="q-fluxo"><h2>Roteiro: diagonaliza ou não?</h2>${fluxo()}</section>`;
+ el.querySelectorAll('.lh').forEach(b=>b.onclick=()=>{window.__goto=b.dataset.ap;location.hash='apostila'});
+ drawMaps(el)}
+
+/* ---------- TREINO ---------- */
+function treino(el){el.innerHTML=band('Treino interativo','calculadora · flashcards · quiz · passo a passo','var(--orange)')+
+ `<nav class="jump"><button type="button" data-go="t-calc">Calculadora</button><button type="button" data-go="t-viz">Visualizador 2D</button><button type="button" data-go="t-fc">Flashcards</button><button type="button" data-go="t-quiz">Quiz</button><button type="button" data-go="t-pp">Passo a passo</button><button type="button" data-go="t-game">Linear ou não?</button></nav>
+ <section class="box" id="t-calc"><h2>Calculadora de autovalores e diagonalização</h2><p class="hint">Digite a matriz (ou toque num exemplo do professor ou de prova) e veja p(t), autovalores, ma, mg, autoespaços, se diagonaliza e o minimal.</p><div id="tc"></div></section>
+ <section class="box" id="t-viz"><h2>Visualizador 2D: o que a matriz faz com o plano</h2><div id="tv"></div></section>
+ <div class="two"><section class="box" id="t-fc"><h2>Flashcards</h2><div id="tf"></div></section><section class="box quiz" id="t-quiz"><h2>Quiz no estilo do professor</h2><div id="tq"></div></section></div>
+ <section class="box" id="t-pp"><h2>Passo a passo dos exemplos-modelo</h2><div id="tp"></div></section>
+ <section class="box" id="t-game"><h2>Linear ou não?</h2><div id="tg"></div></section>`;
+ try{VIZ.calc(el.querySelector('#tc'),{ex:'Prova manhã Q4'})}catch(e){}
+ try{VIZ.tl(el.querySelector('#tv'),{t:'tl',m:'diag'})}catch(e){}
+ try{VIZ.game(el.querySelector('#tg'))}catch(e){}
+ // flashcards
+ const tf=el.querySelector('#tf');let known=LS.known||[],order=FLASH.map((_,i)=>i),pos=0,open=false;
+ const pend=()=>order.filter(i=>!known.includes(i));
+ const fdraw=()=>{const p=pend();if(!p.length){tf.innerHTML=`<div class="fc done"><b>Você marcou os ${FLASH.length} cartões como sabidos!</b></div><div class="row"><button type="button" class="btn ghost" id="frs">Zerar e treinar de novo</button></div>`;tf.querySelector('#frs').onclick=()=>{known=[];LS.known=known;save();fdraw()};return}
+  const i=p[pos%p.length];tf.innerHTML=`<p class="muted">Sei ${known.length} de ${FLASH.length} · toque no cartão para virar</p><button type="button" class="fc${open?' open':''}" id="fcard"><span class="fq">${fmt(FLASH[i][0])}</span>${open?`<span class="fa2">${fmt(FLASH[i][1])}</span>`:'<span class="ft">ver resposta</span>'}</button><div class="row"><button type="button" class="btn ghost" id="fno">Ainda não sei</button><button type="button" class="btn" id="fyes">Já sei ✓</button><button type="button" class="btn alt" id="fsh">Embaralhar</button></div>`;
+  tf.querySelector('#fcard').onclick=()=>{open=!open;fdraw()};tf.querySelector('#fno').onclick=()=>{pos++;open=false;fdraw()};tf.querySelector('#fyes').onclick=()=>{known.push(i);LS.known=known;save();open=false;fdraw()};
+  tf.querySelector('#fsh').onclick=()=>{for(let a=order.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[order[a],order[b]]=[order[b],order[a]]}pos=0;open=false;fdraw()}};fdraw();
+ // quiz
+ const tq=el.querySelector('#tq');let qi=0,sc=0,done=false;
+ const qdraw=()=>{const best=LS.best||0;if(qi>=QUIZ.length){if(sc>best){LS.best=sc;save()}tq.innerHTML=`<p class="qq">Fim! Você acertou ${sc} de ${QUIZ.length}.</p><p class="muted">Recorde: ${Math.max(sc,best)}/${QUIZ.length}</p><button type="button" class="btn" id="qr">Recomeçar</button>`;tq.querySelector('#qr').onclick=()=>{qi=0;sc=0;qdraw()};return}
+  const q=QUIZ[qi];done=false;tq.innerHTML=`<div class="qbar"><i style="width:${qi/QUIZ.length*100}%"></i></div><p class="muted">Questão ${qi+1} de ${QUIZ.length} · acertos ${sc} · recorde ${best}</p><p class="qq">${fmt(q[0])}</p><div class="opts">${q[1].map((o,k)=>`<button type="button" class="op" data-k="${k}">${fmt(o)}</button>`).join('')}</div><p class="fb" aria-live="polite"></p><button type="button" class="btn" id="qn" disabled>Próxima ▶</button>`;
+  tq.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(done)return;done=true;const k=+b.dataset.k;tq.querySelectorAll('.op').forEach(o=>{o.disabled=true;if(+o.dataset.k===q[2])o.classList.add('right')});if(k===q[2])sc++;else b.classList.add('wrong');tq.querySelector('.fb').innerHTML=(k===q[2]?'<b>Isso!</b> ':'<b>Quase.</b> ')+fmt(q[3]);tq.querySelector('#qn').disabled=false});
+  tq.querySelector('#qn').onclick=()=>{qi++;qdraw()}};qdraw();
+ // passo a passo
+ const tp=el.querySelector('#tp'),names=Object.keys(STEPS);let cur=names[0],k=1;
+ const pdraw=()=>{const L=STEPS[cur];tp.innerHTML=`<div class="row"><label class="sel">Exemplo <select id="psel">${names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div><div class="exs">${L.slice(0,k).map((t,i)=>`<div class="st${i?'':' q'}">${fmt(t)}</div>`).join('')}</div><div class="row"><button type="button" class="btn ghost" id="pb"${k<=1?' disabled':''}>◀</button><button type="button" class="btn" id="pn"${k>=L.length?' disabled':''}>Mostrar próximo passo ▶</button><span class="muted">${k-1} de ${L.length-1} passos</span></div>`;
+  tp.querySelector('#psel').onchange=e=>{cur=e.target.value;k=1;pdraw()};tp.querySelector('#pn').onclick=()=>{k++;pdraw()};tp.querySelector('#pb').onclick=()=>{k--;pdraw()}};pdraw()}
+
+/* ---------- PROVAS ---------- */
+const offi=()=>PROVAS.filter(p=>p.img);
+function provasIdx(el){const cnt={};offi().forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>cnt[c]=(cnt[c]||0)+1))));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,14),mx=top[0][1];
+ el.innerHTML=band('Provas do 3º estágio','2025.2 · com resolução comentada','var(--coral)')+
+ `<p class="lead">As quatro provas do período (manhã, tarde e as duas reposições) com a folha original, as questões destacadas e a resolução passo a passo comentada. No fim, um simulado inédito no mesmo estilo.</p>
+ <div class="pcards">${PROVAS.map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>
+ <section class="box"><h2>Raio-x: o que mais caiu</h2><p class="hint">Quantos itens das 4 provas usam cada conceito. Toque para estudar o conceito.</p><div class="xr">${top.map(([c,n])=>{const s=A().sec(A().byId[c].sec);return `<a class="xb" href="#${c}"><span class="xl">${esc(A().byId[c].t)}</span><span class="xt"><i style="width:${n/mx*100}%;background:${s.c}"></i></span><b>${n}</b></a>`}).join('')}</div></section>
+ <section class="box"><h2>O que se repete</h2><ul class="rep">
+ <li><b>"λ autovalor de T ⇒ λ² autovalor de T∘T"</b> caiu igualzinho na manhã e na reposição da tarde. A tarde trouxe a versão com dois operadores: autovetor de T e de S ⇒ autovetor de T∘S.</li>
+ <li>O operador <b>T(x, y, z) = (4x + y, x + 4y − 5z, 3z)</b> foi a questão 4 da tarde e da reposição da manhã: não diagonaliza.</li>
+ <li>Os dados de <b>β, γ, F e ${fmt("[T]^β_γ")}</b> da questão 3 da manhã voltaram na questão 2 da reposição da tarde.</li>
+ <li>Toda prova teve: um V ou F de linearidade/autovalor, uma questão de núcleo e imagem com M2×2, uma de matriz em bases não canônicas com composição, e uma de autovalores e diagonalização.</li></ul></section>`}
+const itemId=(p,q,it)=>`${p.id}-q${q.n}${it.l||''}`;
+function prova(el,id){const p=PROVAS.find(x=>x.id===id),ix=PROVAS.indexOf(p),prev=PROVAS[ix-1],next=PROVAS[ix+1];
+ el.innerHTML=band(p.t,p.sub,p.cor,'<a class="back alt" href="#provas">todas as provas</a>')+
+ `<div class="ptabs" role="tablist">${p.img?`<button type="button" class="on" data-tab="qs">Questões e resolução</button><button type="button" data-tab="folha">Folha da prova</button>`:''}<button type="button" class="ghost2" id="openall">Abrir todas as resoluções</button></div>
+ ${p.img?`<section class="folha" id="tab-folha" hidden><figure class="paper"><img src="${p.img}" alt="Folha original da ${esc(p.t)} (${esc(p.sub)})" loading="lazy"></figure><p class="muted"><a href="${p.img}" target="_blank" rel="noopener">Abrir a imagem em tamanho real ↗</a></p></section>`:'<p class="note2">Simulado criado para treino, no formato das provas: não é prova oficial.</p>'}
+ <div id="tab-qs">${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span><span class="qp">${q.p} pontos</span></div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
+  ${q.it.map(it=>{const iid=itemId(p,q,it);return `<div class="item" id="${iid}">${it.e?`<div class="ih">${it.l?`<span class="il">${it.l})</span>`:''}${it.p?`<span class="ipt">${it.p} pt</span>`:''}<div class="ie">${fmt(it.e)}</div></div>`:''}
+   <div class="ics">${cchips(it.cs)}</div>
+   <div class="row ibtn"><button type="button" class="btn ghost" data-a="dica">Dica</button><button type="button" class="btn alt" data-a="resp">Resposta</button><button type="button" class="btn" data-a="pp">Resolução passo a passo</button></div>
+   <div class="dica" hidden>${fmt(it.dica)}</div><div class="resp" hidden><b>Resposta:</b> ${fmt(it.r)}</div>
+   <div class="sol" hidden><ol class="steps">${it.s.map((s,i)=>`<li class="stp"${i?' hidden':''}><div class="sh2">${fmt(s[0])}</div><div class="sm">${fmt(s[1])}</div>${s[2]?`<div class="sc">${fmt(s[2])}</div>`:''}</li>`).join('')}</ol><div class="row"><button type="button" class="btn" data-a="next">Próximo passo ▶</button><button type="button" class="btn ghost" data-a="all">Mostrar tudo</button><span class="muted cnt"></span></div></div></div>`}).join('')}</section>`).join('')}</div>
+ <nav class="nav2">${prev?`<a href="#${prev.id}"><small>◀ anterior</small><b>${esc(prev.t)}</b></a>`:'<a href="#provas"><small>◀ voltar</small><b>Todas as provas</b></a>'}${next?`<a href="#${next.id}" style="text-align:right"><small>próxima ▶</small><b>${esc(next.t)}</b></a>`:''}</nav>`;
+ el.querySelectorAll('.ptabs [data-tab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('.ptabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#tab-folha').hidden=b.dataset.tab!=='folha';el.querySelector('#tab-qs').hidden=b.dataset.tab!=='qs'});
+ const upd=sol=>{const st=[...sol.querySelectorAll('.stp')],v=st.filter(x=>!x.hidden).length;sol.querySelector('.cnt').textContent=v+' de '+st.length+' passos';sol.querySelector('[data-a=next]').disabled=v>=st.length;sol.querySelector('[data-a=all]').disabled=v>=st.length};
+ el.querySelectorAll('.item').forEach(it=>{const sol=it.querySelector('.sol');upd(sol);it.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='dica')it.querySelector('.dica').hidden=!it.querySelector('.dica').hidden;
+  if(a==='resp')it.querySelector('.resp').hidden=!it.querySelector('.resp').hidden;
+  if(a==='pp'){sol.hidden=!sol.hidden;b.classList.toggle('on',!sol.hidden)}
+  if(a==='next'){const n=sol.querySelector('.stp[hidden]');if(n){n.hidden=false;n.classList.add('pop')}upd(sol)}
+  if(a==='all'){sol.querySelectorAll('.stp').forEach(x=>x.hidden=false);upd(sol)}})});
+ el.querySelector('#openall').onclick=e=>{const open=e.target.dataset.o!=='1';e.target.dataset.o=open?'1':'';e.target.textContent=open?'Fechar todas as resoluções':'Abrir todas as resoluções';el.querySelectorAll('.item').forEach(it=>{it.querySelector('.resp').hidden=!open;const sol=it.querySelector('.sol');sol.hidden=!open;sol.querySelectorAll('.stp').forEach((x,i)=>x.hidden=open?false:i>0);upd(sol)})}}
+
+const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx};
+window.VIEWS={
+ has:h=>!!R[h]||PROVAS.some(p=>p.id===h),
+ render(h,el){RO.forEach(r=>r.disconnect());RO=[];const p=PROVAS.find(x=>x.id===h);
+  document.documentElement.style.setProperty('--c',p?p.cor:({apostila:'var(--green)',quadro:'var(--blue)',treino:'var(--orange)',provas:'var(--coral)'})[h]);
+  document.title=(p?p.t:({apostila:'Apostila',quadro:'Quadro',treino:'Treino',provas:'Provas'})[h])+' · Álgebra Linear I';
+  if(p)prova(el,h);else R[h](el);
+  el.querySelectorAll('.jump [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,0);
+  if(window.__goto){const g=window.__goto;window.__goto=null;setTimeout(()=>go(g),80)}},
+ provasFor(cid){const L=[];PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>{if(it.cs.includes(cid))L.push([p,q,it])})));if(!L.length)return'';
+  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(p.t)}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`).join('')}</div></section>`},
+ bindProvaLinks(root){root.querySelectorAll('.pli').forEach(b=>b.onclick=()=>{window.__goto=b.dataset.i;location.hash=b.dataset.p})},
+ fmt
+};
+})();
