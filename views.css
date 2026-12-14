@@ -112,3 +112,7 @@ footer.foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;
 .pit{overflow-x:auto;overflow-wrap:anywhere}
 @media(max-width:700px){header.top{position:static}header.top a.home{font-size:20px}nav.tabs{order:3;width:100%}}
 [id]{scroll-margin-top:110px}@media(max-width:700px){[id]{scroll-margin-top:12px}}
+sub,sup{font-size:.68em;line-height:0;position:relative}sub{vertical-align:-.28em}sup{vertical-align:.5em}
+sup sub{font-size:.8em;vertical-align:-.2em}
+.ix{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.02;margin:0 1px;position:relative;top:-.05em}
+.ix>span{display:block;text-align:left}

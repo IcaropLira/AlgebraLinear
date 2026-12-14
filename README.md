@@ -43,6 +43,7 @@ extra.js        definições, propriedades, testes rápidos e vídeos de cada co
 viz.js          animações e visualizações interativas
 calc.js         calculadora de autovalores com frações exatas
 views.js        apostila, quadro, treino e provas
+typeset.js      índices e expoentes (ex.: [T]^α_β, v1, (t − λ1)^l1) formatados em toda a página
 apostila.js     texto da apostila
 treino.js       flashcards, quiz e passo a passo
 provas.js       provas com resolução comentada
