@@ -108,13 +108,51 @@ function treino(el){el.innerHTML=band('Treino interativo','calculadora · flashc
  const pdraw=()=>{const L=STEPS[cur];tp.innerHTML=`<div class="row"><label class="sel">Exemplo <select id="psel">${names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div><div class="exs">${L.slice(0,k).map((t,i)=>`<div class="st${i?'':' q'}">${fmt(t)}</div>`).join('')}</div><div class="row"><button type="button" class="btn ghost" id="pb"${k<=1?' disabled':''}>◀</button><button type="button" class="btn" id="pn"${k>=L.length?' disabled':''}>Mostrar próximo passo ▶</button><span class="muted">${k-1} de ${L.length-1} passos</span></div>`;
   tp.querySelector('#psel').onchange=e=>{cur=e.target.value;k=1;pdraw()};tp.querySelector('#pn').onclick=()=>{k++;pdraw()};tp.querySelector('#pb').onclick=()=>{k--;pdraw()}};pdraw()}
 
+
+/* ---------- LISTAS ---------- */
+const GR={'Idêntica':3,'Mesma T':3,'Mesmo tipo':2,'Parecida':1},GW={3:3,2:2,1:1};
+const LISTS=()=>PROVAS.filter(p=>p.per==='lista');
+const bestRank=()=>{const rows=[];LISTS().forEach(p=>p.qs.forEach(q=>{const pairs=[];q.it.forEach(it=>(it.rv||[]).forEach(([rid,g])=>{const f=findItem(rid);if(f)pairs.push({it,rid,g,f})}));if(!pairs.length)return;
+  const best={};pairs.forEach(o=>{best[o.it.l||'_']=Math.max(best[o.it.l||'_']||0,GR[o.g])});const sc=Object.values(best).reduce((a,b)=>a+b,0)+(pairs.some(o=>GR[o.g]===3)?2:0);rows.push({p,q,pairs,sc})}));
+ return rows.sort((a,b)=>b.sc-a.sc||Math.max(...b.pairs.map(o=>GR[o.g]))-Math.max(...a.pairs.map(o=>GR[o.g])))};
+const rvLabel=f=>`${f[1].n}${f[2].l?'('+f[2].l+')':''}`;
+function listasIdx(el){const L=LISTS(),R=bestRank(),mx=R[0]?R[0].sc:1,nq=L.reduce((s,p)=>s+p.qs.length,0),ni=L.reduce((s,p)=>s+p.qs.reduce((t,q)=>t+q.it.length,0),0);
+ const rev=PROVAS.find(p=>p.id==='revisao');
+ const row=(r,i)=>{const cs=[...new Set(r.q.it.flatMap(it=>it.cs))].slice(0,4);return `<li class="rk${i<3?' top':''}" style="--c:${r.p.cor}"><span class="rn">${i+1}º</span><div class="rb"><div class="rh"><a href="#${r.p.id}" class="pli0" data-p="${r.p.id}" data-i="${itemId(r.p,r.q,r.q.it[0])}"><b>${esc(r.p.t)} · Questão ${r.q.n}</b><small>${esc(r.p.sub)}</small></a><span class="rs"><i style="width:${Math.round(100*r.sc/mx)}%"></i></span><b class="rp">${r.pairs.some(o=>GR[o.g]===3)?'★':''}</b></div>
+  <div class="rpairs">${r.pairs.map(o=>`<button type="button" class="pli rvchip g${GR[o.g]}" data-p="${r.p.id}" data-i="${itemId(r.p,r.q,o.it)}"><b>Questão ${r.q.n}${o.it.l?' '+o.it.l+')':''}</b><span>≈ revisão ${rvLabel(o.f)} · ${esc(o.g)}</span></button>`).join('')}</div>
+  <div class="rcs">${cs.map(k=>`<a href="#${k}">${esc(A().byId[k].t)}</a>`).join('')}</div></div></li>`};
+ const byRev=rev?rev.qs.flatMap(q=>q.it.map(it=>[q,it])).map(([q,it])=>{const rid=itemId(rev,q,it),M=[];L.forEach(p=>p.qs.forEach(q2=>q2.it.forEach(it2=>(it2.rv||[]).forEach(([r2,g])=>{if(r2===rid)M.push([p,q2,it2,g])}))));M.sort((a,b)=>GR[b[3]]-GR[a[3]]);return[q,it,rid,M]}):[];
+ el.innerHTML=band('Listas de exercícios',`${L.length} listas · ${nq} questões · ${ni} itens resolvidos`,'var(--blue)')+
+ `<p class="lead">As listas 5, 6 e 7 completas, com a folha original em PDF e cada item resolvido passo a passo: primeiro do jeito do professor (★) e, nas abas ao lado, outras formas de resolver. Todas as respostas batem com o gabarito oficial.</p>
+ <div class="pcards">${L.map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>
+ <section class="box rank" id="melhores"><h2>As melhores da lista para a revisão</h2><p class="hint">As questões das listas mais parecidas com a aula de revisão, em ordem. <b>Idêntica</b> = mesma transformação e mesma pergunta; <b>Mesma T</b> = mesma transformação com outra pergunta; <b>Mesmo tipo</b> = mesma técnica com outros números; <b>Parecida</b> = conteúdo próximo. ★ = tem item idêntico ou com a mesma T. Toque num item para abrir a resolução.</p>
+ <ol class="rkl">${R.slice(0,10).map(row).join('')}</ol>${R.length>10?`<details class="rkmore"><summary>Ver todas (${R.length} questões)</summary><ol class="rkl" start="11">${R.slice(10).map((r,i)=>row(r,i+10)).join('')}</ol></details>`:''}</section>
+ <section class="box" id="por-questao"><h2>Por questão da revisão</h2><p class="hint">Para treinar cada item da revisão, faça estas questões das listas (da mais parecida para a menos).</p>
+ <div class="bytab">${byRev.map(([q,it,rid,M])=>`<div class="byr"><button type="button" class="pli" data-p="revisao" data-i="${rid}" style="--c:var(--green)"><b>Revisão ${q.n}${it.l?'('+it.l+')':''}</b><span>${esc((it.e||q.e).replace(/⟦[^⟧]*⟧/g,'[matriz]').slice(0,70))}…</span></button><div class="pl2">${M.length?M.map(([p,q2,it2,g])=>`<button type="button" class="pli rvchip g${GR[g]}" data-p="${p.id}" data-i="${itemId(p,q2,it2)}"><b>${esc(p.t)} · ${q2.n}${it2.l?' '+it2.l+')':''}</b><span>${esc(g)}</span></button>`).join(''):'<span class="muted">Nenhuma questão das listas cobre este item.</span>'}</div></div>`).join('')}</div></section>`;VIEWS.bindProvaLinks(el)}
+const listBox=()=>{const R=bestRank().slice(0,6);if(!R.length)return'';return `<section class="box" id="daslistas"><h2>As melhores da lista</h2><p class="hint">As questões das listas 5, 6 e 7 mais parecidas com esta revisão. A lista completa, separada por item da revisão, está na aba Listas.</p><div class="pl2">${R.map(r=>{const top=r.pairs.slice().sort((a,b)=>GR[b.g]-GR[a.g])[0];return `<button type="button" class="pli rvchip g${GR[top.g]}" data-p="${r.p.id}" data-i="${itemId(r.p,r.q,top.it)}"><b>${esc(r.p.t)} · Questão ${r.q.n}</b><span>≈ revisão ${rvLabel(top.f)} · ${esc(top.g)}</span></button>`}).join('')}</div><p class="row"><button type="button" class="btn" id="golistas">Ver todas as melhores da lista ▶</button></p></section>`};
+
+/* ---------- SLIDES ---------- */
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const sblock=b=>{if(b.startsWith('= '))return `<div class="seq">${fmt(b.slice(2))}</div>`;if(b.startsWith('- '))return `<li>${fmt(b.slice(2))}</li>`;if(b.startsWith('! '))return `<div class="sbox">${fmt(b.slice(2))}</div>`;if(b.startsWith('> '))return `<p class="snote">${fmt(b.slice(2))}</p>`;return `<p>${fmt(b)}</p>`};
+const sbody=bs=>{let h='',ul=false;bs.forEach(b=>{const li=b.startsWith('- ');if(li&&!ul){h+='<ul>';ul=true}if(!li&&ul){h+='</ul>';ul=false}h+=sblock(b)});return h+(ul?'</ul>':'')};
+function slides(el){const S=window.SLIDES||[];const cur=+(sessionStorage.getItem('al-slide')||(S[0]&&S[0].aula)||20);
+ const tot=S.reduce((a,x)=>a+x.s.length,0);
+ el.innerHTML=band('Slides do professor',`${S.length} aulas · ${tot} slides transcritos`,'var(--purple)')+
+ `<p class="lead">Os slides das videoaulas do professor (aulas 20 a 27), transcritos e organizados no mesmo formato: definições, propriedades e todos os exemplos, com as contas conferidas. Cada slide tem um link para o trecho do vídeo em que ele aparece.</p>
+ <div class="stabs" role="tablist">${S.map(x=>`<button type="button" data-a="${x.aula}"${x.aula===cur?' class="on"':''}><b>Aula ${x.aula}</b><span>${esc(x.t)}</span></button>`).join('')}</div><div id="sdeck"></div>`;
+ const deck=el.querySelector('#sdeck');
+ const draw=a=>{const x=S.find(y=>y.aula===a)||S[0];if(!x){deck.innerHTML='<p class="lead">Os slides estão sendo transcritos e aparecem aqui em breve.</p>';return}sessionStorage.setItem('al-slide',x.aula);
+  el.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',+b.dataset.a===x.aula));
+  deck.innerHTML=`<div class="shead"><h2>Aula ${x.aula} · ${esc(x.t)}</h2><a class="btn" href="https://www.youtube.com/watch?v=${x.vid}&list=${PROFPL}" target="_blank" rel="noopener">Assistir a aula ↗</a>${x.cs?`<div class="rcs">${x.cs.map(k=>A().byId[k]?`<a href="#${k}">${esc(A().byId[k].t)}</a>`:'').join('')}</div>`:''}</div>
+  <div class="slist">${x.s.map((sl,i)=>`<article class="slide k-${sl.k||'p'}" id="sl-${x.aula}-${i+1}"><header><span>${esc(sl.h)}</span><small>${i+1}/${x.s.length}</small></header><div class="sbody">${sbody(sl.b)}</div><footer><span>Aula ${x.aula}</span><span>Álgebra Linear I</span>${sl.tm!=null?`<a href="https://www.youtube.com/watch?v=${x.vid}&t=${Math.floor(sl.tm)}s" target="_blank" rel="noopener">▶ ${mmss(sl.tm)} no vídeo</a>`:''}</footer></article>`).join('')}</div>`};
+ el.querySelectorAll('.stabs button').forEach(b=>b.onclick=()=>draw(+b.dataset.a));draw(cur)}
 /* ---------- PROVAS ---------- */
 const offi=()=>PROVAS.filter(p=>p.img&&p.per!=='treino'&&p.per!=='revisão');
 function provasIdx(el){const cnt={};offi().forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>cnt[c]=(cnt[c]||0)+1))));
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,14),mx=top[0][1];
  el.innerHTML=band('Provas do 3º estágio',`${offi().length} provas de 2023.2 a 2026.1 · com resolução comentada`,'var(--coral)')+
  `<p class="lead">Todas as provas do 3º estágio que temos, de 2023.2 a 2026.1, com a folha original, as questões destacadas e a resolução passo a passo comentada. No fim, um simulado inédito no mesmo estilo.</p>
- ${[...new Set(PROVAS.map(p=>p.per))].sort((a,b)=>(a==='revisão'?-1:0)-(b==='revisão'?-1:0)).map(per=>`<h2 class="perh">${per==='treino'?'Para treinar':per==='revisão'?'Aula de revisão':'Período '+esc(per)}</h2><div class="pcards">${PROVAS.filter(p=>p.per===per).map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>`).join('')}
+ ${[...new Set(PROVAS.filter(p=>p.per!=='lista').map(p=>p.per))].sort((a,b)=>(a==='revisão'?-1:0)-(b==='revisão'?-1:0)).map(per=>`<h2 class="perh">${per==='treino'?'Para treinar':per==='revisão'?'Aula de revisão':'Período '+esc(per)}</h2><div class="pcards">${PROVAS.filter(p=>p.per===per).map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>`).join('')}
  <section class="box"><h2>Raio-x: o que mais caiu</h2><p class="hint">Quantos itens das ${offi().length} provas usam cada conceito. Toque para estudar o conceito.</p><div class="xr">${top.map(([c,n])=>{const s=A().sec(A().byId[c].sec);return `<a class="xb" href="#${c}"><span class="xl">${esc(A().byId[c].t)}</span><span class="xt"><i style="width:${n/mx*100}%;background:${s.c}"></i></span><b>${n}</b></a>`}).join('')}</div></section>
  <section class="box"><h2>O formato que se repete</h2><ul class="rep">
  <li><b>Questão 1 (2 pontos):</b> V ou F. Quase sempre um item de "é linear?" (o defeito costuma ser um produto como xy, yz, a², y² ou uma constante, como em y + 1) e um de autovalor/autovetor (aplicar T no vetor ou testar p(λ) = 0).</li>
@@ -127,14 +165,14 @@ const itemId=(p,q,it)=>`${p.id}-q${q.n}${it.l||''}`;
 const ytP=n=>PROF[n]?`<a class="vchip prof" href="https://www.youtube.com/watch?v=${PROF[n][0]}&list=${PROFPL}&index=${n}" target="_blank" rel="noopener"><i>▶</i><span><b>Professor · aula ${n}</b>${esc(PROF[n][1])}</span></a>`:'';
 const ytF=n=>VID[n]?`<a class="vchip profa" href="https://www.youtube.com/watch?v=${VID[n][0]}&list=${PL}&index=${n}" target="_blank" rel="noopener"><i>▶</i><span><b>Professora · vídeo ${n}</b>${esc(VID[n][1])}</span></a>`:'';
 const findItem=iid=>{for(const p of PROVAS)for(const q of p.qs)for(const it of q.it)if(itemId(p,q,it)===iid)return[p,q,it];return null};
-const plabel=p=>p.per==='treino'?p.t:p.per==='revisão'?'Revisão':p.per+' · '+p.t.replace('Prova 3 · ','');
+const plabel=p=>p.per==='treino'||p.per==='lista'?p.t:p.per==='revisão'?'Revisão':p.per+' · '+p.t.replace('Prova 3 · ','');
 const stepsHTML=st=>`<div class="meth"><ol class="steps">${st.map((s,i)=>`<li class="stp"${i?' hidden':''}><div class="sh2">${fmt(s[0])}</div><div class="sm">${fmt(s[1])}</div>${s[2]?`<div class="sc">${fmt(s[2])}</div>`:''}</li>`).join('')}</ol><div class="row"><button type="button" class="btn" data-a="next">Próximo passo ▶</button><button type="button" class="btn ghost" data-a="all">Mostrar tudo</button><span class="muted cnt"></span></div></div>`;
 const solHTML=it=>{const M=it.m||[['Resolução',it.s]];return `<div class="sol" hidden>${M.length>1?`<div class="mtabs" role="tablist">${M.map((m,i)=>`<button type="button" class="mt${i?'':' on'}" data-a="mt" data-k="${i}">${i===0&&it.m?'★ ':''}${esc(m[0])}</button>`).join('')}</div>`:''}${M.map((m,i)=>`<div class="mwrap"${i?' hidden':''}>${stepsHTML(m[1])}</div>`).join('')}</div>`};
 let RM=null;const revmap=()=>{if(RM)return RM;RM={};PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>(it.sim||[]).forEach(s=>{(RM[s]=RM[s]||[]).push(itemId(p,q,it))}))));return RM};
 const extrasHTML=(it,iid)=>{const pr=(it.prof||[]).map(ytP).join(''),pv=(it.pv||[]).map(ytF).join(''),sm=(it.sim||[]).concat(revmap()[iid]||[]).filter((v,i,a)=>a.indexOf(v)===i&&v!==iid).map(findItem).filter(Boolean);
  if(!pr&&!pv&&!sm.length)return'';
- return `<details class="iext"><summary>${pr||pv?'Para estudar esta questão':'Questões parecidas'}${sm.length?` · ${sm.length} parecidas`:''}</summary>${pr||pv?`<p class="ixh">Vídeos que explicam o conteúdo</p><div class="vchips">${pr}${pv}</div>`:''}${sm.length?`<p class="ixh">Questões parecidas (provas, revisão e simulados)</p><div class="pl2">${sm.map(([p2,q2,it2])=>`<button type="button" class="pli" data-p="${p2.id}" data-i="${itemId(p2,q2,it2)}" style="--c:${p2.cor}"><b>${esc(plabel(p2))}</b><span>Questão ${q2.n}${it2.l?' '+it2.l+')':''}</span></button>`).join('')}</div>`:''}</details>`};
-const simRank=p=>{const mine=[];p.qs.forEach(q=>q.it.forEach(it=>mine.push([q,it])));if(!mine.some(([q,it])=>it.sim&&it.sim.length))return'';
+ return `<details class="iext"><summary>${pr||pv?'Para estudar esta questão':'Questões parecidas'}${sm.length?` · ${sm.length} parecidas`:''}</summary>${pr||pv?`<p class="ixh">Vídeos que explicam o conteúdo</p><div class="vchips">${pr}${pv}</div>`:''}${sm.length?`<p class="ixh">Questões parecidas (provas, revisão, simulados e listas)</p><div class="pl2">${sm.map(([p2,q2,it2])=>`<button type="button" class="pli" data-p="${p2.id}" data-i="${itemId(p2,q2,it2)}" style="--c:${p2.cor}"><b>${esc(plabel(p2))}</b><span>Questão ${q2.n}${it2.l?' '+it2.l+')':''}</span></button>`).join('')}</div>`:''}</details>`};
+const simRank=p=>{if(p.per==='lista')return'';const mine=[];p.qs.forEach(q=>q.it.forEach(it=>mine.push([q,it])));if(!mine.some(([q,it])=>it.sim&&it.sim.length))return'';
  const vec=ps=>{const v={};ps.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>v[c]=(v[c]||0)+1)));return v};
  const cos=(a,b)=>{let d=0,na=0,nb=0;for(const k in a){na+=a[k]*a[k];if(b[k])d+=a[k]*b[k]}for(const k in b)nb+=b[k]*b[k];return na&&nb?d/Math.sqrt(na*nb):0};
  const V=vec(p),tot=mine.length;
@@ -147,24 +185,25 @@ const simRank=p=>{const mine=[];p.qs.forEach(q=>q.it.forEach(it=>mine.push([q,it
   <div class="rcs">${r.shared.map(k=>`<a href="#${k}">${esc(A().byId[k].t)}</a>`).join('')}</div></div></li>`;
  return `<section class="box rank" id="ranking"><h2>Provas mais parecidas com ${p.per==='revisão'?'esta revisão':'este simulado'}</h2><p class="hint">Ranking das ${R.length} provas anteriores. A nota junta as questões correspondentes, pesadas pela pontuação típica de cada item e pelo quanto a questão é parecida (70%), com o quanto os conceitos cobrados coincidem (30%). Toque numa questão para abrir a resolução.</p>
  <ol class="rkl">${R.slice(0,5).map(row).join('')}</ol>${R.length>5?`<details class="rkmore"><summary>Ver o ranking completo (${R.length} provas)</summary><ol class="rkl" start="6">${R.slice(5).map((r,i)=>row(r,i+5)).join('')}</ol></details>`:''}</section>`};
-function prova(el,id){const p=PROVAS.find(x=>x.id===id),ix=PROVAS.indexOf(p),prev=PROVAS[ix-1],next=PROVAS[ix+1];
+function prova(el,id){const p=PROVAS.find(x=>x.id===id),isL=p.per==='lista',G=PROVAS.filter(x=>(x.per==='lista')===isL),ix=G.indexOf(p),prev=G[ix-1],next=G[ix+1];
  const tabs=(p.img?[{k:'folha',t:'Folha da prova',imgs:[p.img]}]:[]).concat(p.tabs||[]);
- el.innerHTML=band(p.t,p.sub,p.cor,'<a class="back alt" href="#provas">todas as provas</a>')+
+ el.innerHTML=band(p.t,p.sub,p.cor,isL?'<a class="back alt" href="#listas">todas as listas</a>':'<a class="back alt" href="#provas">todas as provas</a>')+
  (p.intro?`<p class="lead">${esc(p.intro)}</p>`:'')+
  `<div class="ptabs" role="tablist">${tabs.length?`<button type="button" class="on" data-tab="qs">Questões e resolução</button>${tabs.map(t=>`<button type="button" data-tab="${t.k}">${esc(t.t)}</button>`).join('')}`:''}<button type="button" class="ghost2" id="openall">Abrir todas as resoluções</button></div>
  ${tabs.map(t=>`<section class="folha" id="tab-${t.k}" data-tabsec hidden>${t.pdf?`<p class="row"><a class="btn" href="${t.pdf}" target="_blank" rel="noopener">Abrir o PDF ↗</a></p>`:''}${t.cap?`<p class="muted">${esc(t.cap)}</p>`:''}${t.imgs.map((s,i)=>`<figure class="paper"><img src="${s}" alt="${esc(t.t)} · página ${i+1}" loading="lazy"></figure>`).join('<div style="height:26px"></div>')}${p.img?`<p class="muted"><a href="${p.img}" target="_blank" rel="noopener">Abrir a imagem em tamanho real ↗</a></p>`:''}</section>`).join('')}
  ${!p.img&&p.per==='treino'?'<p class="note2">Simulado criado para treino, no formato das provas: não é prova oficial.</p>':''}
- <div id="tab-qs" data-tabsec>${simRank(p)}${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span>${q.p?`<span class="qp">${q.p} pontos</span>`:''}</div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
+ <div id="tab-qs" data-tabsec>${simRank(p)}${p.id==='revisao'?listBox():''}${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span>${q.p?`<span class="qp">${q.p} pontos</span>`:''}</div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
   ${q.it.map(it=>{const iid=itemId(p,q,it);return `<div class="item" id="${iid}">${it.e?`<div class="ih">${it.l?`<span class="il">${it.l})</span>`:''}${it.p?`<span class="ipt">${it.p} pt</span>`:''}<div class="ie">${fmt(it.e)}</div></div>`:''}
+   ${it.rv?`<div class="rvb">${it.rv.map(([rid,g])=>{const f=findItem(rid);return f?`<button type="button" class="pli rvchip g${GR[g]}" data-p="${f[0].id}" data-i="${rid}"><b>≈ Revisão ${f[1].n}${f[2].l?'('+f[2].l+')':''}</b><span>${esc(g)}</span></button>`:''}).join('')}</div>`:''}
    <div class="ics"><span class="ixl">No mapa:</span>${cchips(it.cs)}</div>
    <div class="row ibtn"><button type="button" class="btn ghost" data-a="dica">Dica</button><button type="button" class="btn alt" data-a="resp">Resposta</button><button type="button" class="btn" data-a="pp">Resolução passo a passo${it.m&&it.m.length>1?` · ${it.m.length} jeitos`:''}</button></div>
    <div class="dica" hidden>${fmt(it.dica)}</div><div class="resp" hidden><b>Resposta:</b> ${fmt(it.r)}</div>${it.obs?`<p class="obs">${fmt(it.obs)}</p>`:''}
    ${solHTML(it)}${extrasHTML(it,iid)}</div>`}).join('')}</section>`).join('')}</div>
- <nav class="nav2">${prev?`<a href="#${prev.id}"><small>◀ anterior</small><b>${esc(prev.t)}</b></a>`:'<a href="#provas"><small>◀ voltar</small><b>Todas as provas</b></a>'}${next?`<a href="#${next.id}" style="text-align:right"><small>próxima ▶</small><b>${esc(next.t)}</b></a>`:''}</nav>`;
+ <nav class="nav2">${prev?`<a href="#${prev.id}"><small>◀ anterior</small><b>${esc(prev.t)}</b></a>`:(isL?'<a href="#listas"><small>◀ voltar</small><b>Todas as listas</b></a>':'<a href="#provas"><small>◀ voltar</small><b>Todas as provas</b></a>')}${next?`<a href="#${next.id}" style="text-align:right"><small>próxima ▶</small><b>${esc(next.t)}</b></a>`:''}</nav>`;
  el.querySelectorAll('.ptabs [data-tab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('.ptabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('[data-tabsec]').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab)});
  const upd=m=>{const st=[...m.querySelectorAll('.stp')],v=st.filter(x=>!x.hidden).length;m.querySelector('.cnt').textContent=v+' de '+st.length+' passos';m.querySelector('[data-a=next]').disabled=v>=st.length;m.querySelector('[data-a=all]').disabled=v>=st.length};
  el.querySelectorAll('.meth').forEach(upd);
- VIEWS.bindProvaLinks(el);
+ VIEWS.bindProvaLinks(el);const gl=el.querySelector('#golistas');if(gl)gl.onclick=()=>{window.__goto='melhores';location.hash='listas'};
  el.querySelectorAll('.item').forEach(it=>{const sol=it.querySelector('.sol');it.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,m=b.closest('.meth');
   if(a==='dica')it.querySelector('.dica').hidden=!it.querySelector('.dica').hidden;
   if(a==='resp')it.querySelector('.resp').hidden=!it.querySelector('.resp').hidden;
@@ -174,18 +213,19 @@ function prova(el,id){const p=PROVAS.find(x=>x.id===id),ix=PROVAS.indexOf(p),pre
   if(a==='all'&&m){m.querySelectorAll('.stp').forEach(x=>x.hidden=false);upd(m)}})});
  el.querySelector('#openall').onclick=e=>{const open=e.target.dataset.o!=='1';e.target.dataset.o=open?'1':'';e.target.textContent=open?'Fechar todas as resoluções':'Abrir todas as resoluções';el.querySelectorAll('.item').forEach(it=>{it.querySelector('.resp').hidden=!open;const sol=it.querySelector('.sol');sol.hidden=!open;sol.querySelectorAll('.meth').forEach(m=>{m.querySelectorAll('.stp').forEach((x,i)=>x.hidden=open?false:i>0);upd(m)})})}}
 
-const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx};
+const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx,listas:listasIdx,slides:slides};
 window.VIEWS={
  isProva:h=>PROVAS.some(p=>p.id===h),
  has:h=>!!R[h]||PROVAS.some(p=>p.id===h),
  render(h,el){RO.forEach(r=>r.disconnect());RO=[];const p=PROVAS.find(x=>x.id===h);
-  document.documentElement.style.setProperty('--c',p?p.cor:({apostila:'var(--green)',quadro:'var(--blue)',treino:'var(--orange)',provas:'var(--coral)'})[h]);
-  document.title=(p?p.t:({apostila:'Apostila',quadro:'Quadro',treino:'Treino',provas:'Provas'})[h])+' · Álgebra Linear I';
+  document.documentElement.style.setProperty('--c',p?p.cor:({apostila:'var(--green)',quadro:'var(--blue)',treino:'var(--orange)',provas:'var(--coral)',listas:'var(--blue)',slides:'var(--purple)'})[h]);
+  document.title=(p?p.t:({apostila:'Apostila',quadro:'Quadro',treino:'Treino',provas:'Provas',listas:'Listas',slides:'Slides do professor'})[h])+' · Álgebra Linear I';
   if(p)prova(el,h);else R[h](el);
   el.querySelectorAll('.jump [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,0);
   if(window.__goto){const g=window.__goto;window.__goto=null;setTimeout(()=>go(g),80)}},
- provasFor(cid){const L=[];PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>{if(it.cs.includes(cid))L.push([p,q,it])})));if(!L.length)return'';
-  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(plabel(p))}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`).join('')}</div></section>`},
+ provasFor(cid){const L=[],LL=[];PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>{if(it.cs.includes(cid))(p.per==='lista'?LL:L).push([p,q,it])})));if(!L.length&&!LL.length)return'';const btn=([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(plabel(p))}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`;
+  if(!L.length)return `<section class="box" id="s-prova"><h2>Nas listas</h2><p class="hint">Questões das listas que usam este conceito, com resolução passo a passo:</p><div class="pl2">${LL.map(btn).join('')}</div></section>`;
+  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(btn).join('')}</div>${LL.length?`<details class="iext"><summary>Nas listas · ${LL.length} itens</summary><div class="pl2">${LL.map(btn).join('')}</div></details>`:''}</section>`},
  bindProvaLinks(root){root.querySelectorAll('.pli').forEach(b=>b.onclick=()=>{window.__goto=b.dataset.i;location.hash=b.dataset.p})},
  fmt
 };
