@@ -8,10 +8,11 @@ Material de estudo interativo para o 3º estágio de Álgebra Linear I (aulas 20
 
 | Seção | Conteúdo |
 | --- | --- |
-| **Mapa** | Mapa mental com 37 conceitos. Cada conceito abre uma página com mini mapa, definição, animação interativa, propriedades, passo a passo, exemplo do professor, teste rápido, vídeo da professora e as questões de prova em que ele caiu. |
+| **Mapa** | Mapa mental com 37 conceitos. Cada conceito abre uma página com mini mapa, definição, animação interativa, propriedades, passo a passo, exemplo do professor, teste rápido, vídeos do professor e da professora e as questões de prova em que ele caiu. |
 | **Apostila** | Todo o texto de estudo, aula por aula, com os exemplos do professor, receitas de prova e exercícios com gabarito. |
 | **Quadro** | As 8 aulas lado a lado com os exemplos em post-its, mapas mentais e o roteiro "diagonaliza ou não?". |
 | **Treino** | Calculadora de autovalores e diagonalização, visualizador 2D, flashcards, quiz, passo a passo e o jogo "linear ou não?". |
+| **Revisão** | Aula de revisão de 15/12/2026 com a folha no estilo das provas (PDF), resolução comentada passo a passo com abas de outros métodos, as anotações do professor, vídeos do professor e da professora por questão, ranking das provas mais parecidas e dois simulados com gabarito. |
 | **Provas** | 14 provas do 3º estágio, de 2023.2 a 2026.1, com a folha original, as questões destacadas e a resolução passo a passo comentada, além de um simulado inédito. |
 
 Tem vários temas de cor (claro, escuro, papel, quadro-negro e alto contraste) e funciona no celular.
@@ -48,7 +49,9 @@ apostila.js     texto da apostila
 treino.js       flashcards, quiz e passo a passo
 provas.js       provas de 2025.2 com resolução comentada
 provas2.js      provas de 2023.2, 2024.1, 2024.2, 2025.1 e 2026.1
+revisao.js      aula de revisão, simulados e vídeos do professor
 provas/         imagens das folhas de prova
+revisao/        folhas da revisão e dos simulados (PDF e imagens)
 ```
 
 ## Créditos

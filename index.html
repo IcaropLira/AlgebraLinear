@@ -44,7 +44,7 @@ header.top a.home span{color:var(--purple)}
 .sug a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none}.sug a:hover,.sug a:focus{background:var(--soft)}
 </style>
 <div id="prog"></div>
-<header class="top"><a class="home" href="#">ÁLGEBRA LINEAR <span>· 3º ESTÁGIO</span></a><nav class="tabs" aria-label="Seções"><a href="#" data-v="">Mapa</a><a href="#apostila" data-v="apostila">Apostila</a><a href="#quadro" data-v="quadro">Quadro</a><a href="#treino" data-v="treino">Treino</a><a href="#provas" data-v="provas">Provas</a></nav><div class="search"><input id="q" type="search" placeholder="Buscar conceito (ex.: base, núcleo, inversa)" aria-label="Buscar conceito" autocomplete="off"><div class="sug" id="sug"></div></div><label class="skin">Tema <select id="skin"><option value="auto">Automático</option><option value="claro">Claro</option><option value="escuro">Escuro</option><option value="papel">Papel</option><option value="quadro">Quadro-negro</option><option value="contraste">Alto contraste</option></select></label></header>
+<header class="top"><a class="home" href="#">ÁLGEBRA LINEAR <span>· 3º ESTÁGIO</span></a><nav class="tabs" aria-label="Seções"><a href="#" data-v="">Mapa</a><a href="#apostila" data-v="apostila">Apostila</a><a href="#quadro" data-v="quadro">Quadro</a><a href="#treino" data-v="treino">Treino</a><a href="#revisao" data-v="revisao">Revisão</a><a href="#provas" data-v="provas">Provas</a></nav><div class="search"><input id="q" type="search" placeholder="Buscar conceito (ex.: base, núcleo, inversa)" aria-label="Buscar conceito" autocomplete="off"><div class="sug" id="sug"></div></div><label class="skin">Tema <select id="skin"><option value="auto">Automático</option><option value="claro">Claro</option><option value="escuro">Escuro</option><option value="papel">Papel</option><option value="quadro">Quadro-negro</option><option value="contraste">Alto contraste</option></select></label></header>
 
 <style>
 .poster{max-width:1240px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:26px 30px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"base2 tl tl" "base2 center ops" "mat auto diag"}
@@ -183,7 +183,7 @@ a.vd:hover,a.vd:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 
 .pl{display:inline-block;margin-top:14px;font-weight:800;color:var(--ink)}
 </style>
 
-<footer class="foot"><div class="by">Criado por <b>Ícaro Pinto Lira</b></div><a href="https://github.com/IcaropLira/AlgebraLinear" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3 3 12l5 9h2l-5-9 5-9H8zm6 0h2l5 9-5 9h-2l5-9-5-9z"/></svg>github.com/IcaropLira/AlgebraLinear</a><nav aria-label="Rodapé"><a href="#">Mapa</a><a href="#apostila">Apostila</a><a href="#quadro">Quadro</a><a href="#treino">Treino</a><a href="#provas">Provas</a></nav></footer>
+<footer class="foot"><div class="by">Criado por <b>Ícaro Pinto Lira</b></div><a href="https://github.com/IcaropLira/AlgebraLinear" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3 3 12l5 9h2l-5-9 5-9H8zm6 0h2l5 9-5 9h-2l5-9-5-9z"/></svg>github.com/IcaropLira/AlgebraLinear</a><nav aria-label="Rodapé"><a href="#">Mapa</a><a href="#apostila">Apostila</a><a href="#quadro">Quadro</a><a href="#treino">Treino</a><a href="#revisao">Revisão</a><a href="#provas">Provas</a></nav></footer>
 <script src="data.js"></script>
 <script src="viz.js"></script>
 <script src="calc.js"></script>
@@ -192,6 +192,7 @@ a.vd:hover,a.vd:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 
 <script src="treino.js"></script>
 <script src="provas.js"></script>
 <script src="provas2.js"></script>
+<script src="revisao.js"></script>
 <script src="views.js"></script>
 <script src="typeset.js"></script>
 <script>
@@ -222,6 +223,7 @@ const first=t=>{const m=String(t).match(/^[\s\S]*?[.!?](?=\s|$)/);return m?m[0]:
 const vurl=n=>'https://www.youtube.com/watch?v='+VID[n][0]+'&list='+PL+'&index='+n;
 const vlist=v=>{const o=[];(v||[]).forEach((n,i)=>{if(typeof n==='number')o.push({n,r:v[i+1]==='r'})});return o};
 const vcard=(o,why)=>{const d=VID[o.n];return d?`<a class="vd" href="${vurl(o.n)}" target="_blank" rel="noopener"><div class="th"><span>${esc(d[2])}</span></div><div><div class="vt">${esc(d[1])}</div><div class="vm">Playlist da professora · vídeo ${o.n} · abre no YouTube</div>${o.r||why?`<span class="rl">${why?esc(why):'relacionado'}</span>`:''}</div></a>`:''};
+const pcard=n=>PROF[n]?`<a class="vd" href="https://www.youtube.com/watch?v=${PROF[n][0]}&list=${PROFPL}&index=${n}" target="_blank" rel="noopener"><div class="th pf"><span>aula ${n}</span></div><div><div class="vt">${esc(PROF[n][1])}</div><div class="vm">Professor · aula ${n} da disciplina · abre no YouTube</div></div></a>`:'';
 const mini=ids=>ids.length?`<span class="mini">${ids.map(r=>`<a href="#${r}">${esc(byId[r].t)}</a>`).join('')}</span>`:'';
 let cmRO=null;
 function drawLinks(box){const svg=box.querySelector('svg');if(!svg||getComputedStyle(svg).display==='none')return;const B=box.getBoundingClientRect(),cn=box.querySelector('.cn').getBoundingClientRect();let h='';
@@ -258,7 +260,7 @@ function show(id){const c=byId[id];if(cmRO){cmRO.disconnect();cmRO=null}view.sty
  ${x.au?`<section class="box" id="s-au"><h2>Na aula: o que o professor fez</h2><ol class="tline">${x.au.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>`:''}
  ${x.q?`<section class="box quiz" id="s-q"><h2>Teste rápido</h2><p class="qq">${esc(x.q[0])}</p><div class="opts">${x.q[1].map((o,i)=>`<button type="button" class="op" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="fb" id="qfb" aria-live="polite"></p></section>`:''}
  ${window.VIEWS?VIEWS.provasFor(c.id):''}
- <section class="box" id="s-v"><h2>Vídeo da professora</h2>${vs.length?`<div class="vids">${vs.map(o=>vcard(o,why)).join('')}</div>`:'<p>A playlist dela não tem um vídeo deste tópico.</p>'}${why?`<p class="muted">A playlist não tem um vídeo só deste tópico; este é o mais próximo.</p>`:''}<a class="pl" href="https://www.youtube.com/playlist?list=${PL}" target="_blank" rel="noopener">Abrir a playlist completa ↗</a></section>
+ <section class="box" id="s-v"><h2>Vídeos do professor e da professora</h2>${(PCON[c.id]||[]).length||vs.length?`<div class="vids">${(PCON[c.id]||[]).map(pcard).join('')}${vs.map(o=>vcard(o,why)).join('')}</div>`:'<p>A playlist dela não tem um vídeo deste tópico.</p>'}${why?`<p class="muted">A playlist não tem um vídeo só deste tópico; este é o mais próximo.</p>`:''}<a class="pl" href="https://www.youtube.com/playlist?list=${PL}" target="_blank" rel="noopener">Abrir a playlist completa ↗</a></section>
  <section class="box" id="s-rel"><h2>Ligações</h2><div class="relw"><div class="pre"><h3>Usa (vem antes)</h3><div class="rel">${R.pre.map(r=>chip(byId[r])).join('')||'<span class="muted">Nada: é o começo.</span>'}</div></div><div class="post"><h3>É usado por (vem depois)</h3><div class="rel">${R.post.map(r=>chip(byId[r])).join('')||'<span class="muted">Nada: fecha a trilha.</span>'}</div></div></div></section>
  <nav class="nav2">${prev?`<a href="#${prev.id}"><small>◀ anterior</small><b>${esc(prev.t)}</b></a>`:'<span></span>'}${next?`<a href="#${next.id}" style="text-align:right"><small>próximo ▶</small><b>${esc(next.t)}</b></a>`:''}</nav>`;
  map.style.display='none';art.style.display='block';window.scrollTo(0,0);
@@ -271,7 +273,7 @@ function show(id){const c=byId[id];if(cmRO){cmRO.disconnect();cmRO=null}view.sty
  if(x.q){const fb=document.getElementById('qfb'),ops=art.querySelectorAll('.quiz .op');ops.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===x.q[2];ops.forEach(o=>{o.disabled=true;if(+o.dataset.i===x.q[2])o.classList.add('right')});if(!ok)b.classList.add('wrong');fb.innerHTML=(ok?'<b>Isso!</b> ':'<b>Quase.</b> ')+esc(x.q[3])+' <button type="button" class="btn ghost" id="qre">Tentar de novo</button>';document.getElementById('qre').onclick=()=>{ops.forEach(o=>{o.disabled=false;o.classList.remove('right','wrong')});fb.textContent=''}})}
 }
 const view=document.getElementById('view');
-const setNav=h=>{const v=window.VIEWS&&VIEWS.has(h)?(VIEWS.isProva(h)?'provas':h):(byId[h]?'x':'');document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
+const setNav=h=>{const v=window.VIEWS&&VIEWS.has(h)?(h==='revisao'?'revisao':VIEWS.isProva(h)?'provas':h):(byId[h]?'x':'');document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
 const route=()=>{const h=decodeURIComponent(location.hash.slice(1));setNav(h);if(window.VIEWS&&VIEWS.has(h)){if(cmRO){cmRO.disconnect();cmRO=null}map.style.display='none';art.style.display='none';view.style.display='block';VIEWS.render(h,view);return}show(h)};window.addEventListener('hashchange',route);route();
 const sk=document.getElementById('skin');let sv='auto';try{sv=localStorage.getItem('al-skin')||'auto'}catch(e){}sk.value=sv;
 sk.onchange=()=>{const v=sk.value,y=window.scrollY;if(v==='auto')document.documentElement.removeAttribute('data-skin');else document.documentElement.setAttribute('data-skin',v);try{localStorage.setItem('al-skin',v)}catch(e){}if(art.style.display==='block'||view.style.display==='block'){route();window.scrollTo(0,y)}};

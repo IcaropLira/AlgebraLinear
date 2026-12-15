@@ -109,12 +109,12 @@ function treino(el){el.innerHTML=band('Treino interativo','calculadora · flashc
   tp.querySelector('#psel').onchange=e=>{cur=e.target.value;k=1;pdraw()};tp.querySelector('#pn').onclick=()=>{k++;pdraw()};tp.querySelector('#pb').onclick=()=>{k--;pdraw()}};pdraw()}
 
 /* ---------- PROVAS ---------- */
-const offi=()=>PROVAS.filter(p=>p.img);
+const offi=()=>PROVAS.filter(p=>p.img&&p.per!=='treino'&&p.per!=='revisão');
 function provasIdx(el){const cnt={};offi().forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>cnt[c]=(cnt[c]||0)+1))));
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,14),mx=top[0][1];
  el.innerHTML=band('Provas do 3º estágio',`${offi().length} provas de 2023.2 a 2026.1 · com resolução comentada`,'var(--coral)')+
  `<p class="lead">Todas as provas do 3º estágio que temos, de 2023.2 a 2026.1, com a folha original, as questões destacadas e a resolução passo a passo comentada. No fim, um simulado inédito no mesmo estilo.</p>
- ${[...new Set(PROVAS.map(p=>p.per))].map(per=>`<h2 class="perh">${per==='treino'?'Para treinar':'Período '+esc(per)}</h2><div class="pcards">${PROVAS.filter(p=>p.per===per).map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>`).join('')}
+ ${[...new Set(PROVAS.map(p=>p.per))].sort((a,b)=>(a==='revisão'?-1:0)-(b==='revisão'?-1:0)).map(per=>`<h2 class="perh">${per==='treino'?'Para treinar':per==='revisão'?'Aula de revisão':'Período '+esc(per)}</h2><div class="pcards">${PROVAS.filter(p=>p.per===per).map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>`).join('')}
  <section class="box"><h2>Raio-x: o que mais caiu</h2><p class="hint">Quantos itens das ${offi().length} provas usam cada conceito. Toque para estudar o conceito.</p><div class="xr">${top.map(([c,n])=>{const s=A().sec(A().byId[c].sec);return `<a class="xb" href="#${c}"><span class="xl">${esc(A().byId[c].t)}</span><span class="xt"><i style="width:${n/mx*100}%;background:${s.c}"></i></span><b>${n}</b></a>`}).join('')}</div></section>
  <section class="box"><h2>O formato que se repete</h2><ul class="rep">
  <li><b>Questão 1 (2 pontos):</b> V ou F. Quase sempre um item de "é linear?" (o defeito costuma ser um produto como xy, yz, a², y² ou uma constante, como em y + 1) e um de autovalor/autovetor (aplicar T no vetor ou testar p(λ) = 0).</li>
@@ -124,26 +124,55 @@ function provasIdx(el){const cnt={};offi().forEach(p=>p.qs.forEach(q=>q.it.forEa
  <li><b>Última questão:</b> polinômio característico, autovalores e autoespaços em ℝ³. Três vezes caiu o tipo p(t) = t³ − c (T(x, y, z) = (8z, x, y), (3y, 9z, x) e (3z, 9x, y)), com um único autovalor real.</li>
  <li><b>Repetições exatas:</b> a questão 2 da manhã de 2024.1 voltou na tarde de 2025.2; a T(x, y, z) = ${fmt("⟦2x−y x+z; 0 −y−z⟧")} da reposição de 2025.2 voltou na manhã de 2026.1; o "λ ⇒ λ² para T∘T" caiu duas vezes em 2025.2; e a transposição T(A) = Aᵗ caiu em 2025.1 (λ = 2, falso) e em 2025.2 (λ = 1, verdadeiro).</ul></section>`}
 const itemId=(p,q,it)=>`${p.id}-q${q.n}${it.l||''}`;
+const ytP=n=>PROF[n]?`<a class="vchip prof" href="https://www.youtube.com/watch?v=${PROF[n][0]}&list=${PROFPL}&index=${n}" target="_blank" rel="noopener"><i>▶</i><span><b>Professor · aula ${n}</b>${esc(PROF[n][1])}</span></a>`:'';
+const ytF=n=>VID[n]?`<a class="vchip profa" href="https://www.youtube.com/watch?v=${VID[n][0]}&list=${PL}&index=${n}" target="_blank" rel="noopener"><i>▶</i><span><b>Professora · vídeo ${n}</b>${esc(VID[n][1])}</span></a>`:'';
+const findItem=iid=>{for(const p of PROVAS)for(const q of p.qs)for(const it of q.it)if(itemId(p,q,it)===iid)return[p,q,it];return null};
+const plabel=p=>p.per==='treino'?p.t:p.per==='revisão'?'Revisão':p.per+' · '+p.t.replace('Prova 3 · ','');
+const stepsHTML=st=>`<div class="meth"><ol class="steps">${st.map((s,i)=>`<li class="stp"${i?' hidden':''}><div class="sh2">${fmt(s[0])}</div><div class="sm">${fmt(s[1])}</div>${s[2]?`<div class="sc">${fmt(s[2])}</div>`:''}</li>`).join('')}</ol><div class="row"><button type="button" class="btn" data-a="next">Próximo passo ▶</button><button type="button" class="btn ghost" data-a="all">Mostrar tudo</button><span class="muted cnt"></span></div></div>`;
+const solHTML=it=>{const M=it.m||[['Resolução',it.s]];return `<div class="sol" hidden>${M.length>1?`<div class="mtabs" role="tablist">${M.map((m,i)=>`<button type="button" class="mt${i?'':' on'}" data-a="mt" data-k="${i}">${i===0&&it.m?'★ ':''}${esc(m[0])}</button>`).join('')}</div>`:''}${M.map((m,i)=>`<div class="mwrap"${i?' hidden':''}>${stepsHTML(m[1])}</div>`).join('')}</div>`};
+let RM=null;const revmap=()=>{if(RM)return RM;RM={};PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>(it.sim||[]).forEach(s=>{(RM[s]=RM[s]||[]).push(itemId(p,q,it))}))));return RM};
+const extrasHTML=(it,iid)=>{const pr=(it.prof||[]).map(ytP).join(''),pv=(it.pv||[]).map(ytF).join(''),sm=(it.sim||[]).concat(revmap()[iid]||[]).filter((v,i,a)=>a.indexOf(v)===i&&v!==iid).map(findItem).filter(Boolean);
+ if(!pr&&!pv&&!sm.length)return'';
+ return `<details class="iext"><summary>${pr||pv?'Para estudar esta questão':'Questões parecidas'}${sm.length?` · ${sm.length} parecidas`:''}</summary>${pr||pv?`<p class="ixh">Vídeos que explicam o conteúdo</p><div class="vchips">${pr}${pv}</div>`:''}${sm.length?`<p class="ixh">Questões parecidas (provas, revisão e simulados)</p><div class="pl2">${sm.map(([p2,q2,it2])=>`<button type="button" class="pli" data-p="${p2.id}" data-i="${itemId(p2,q2,it2)}" style="--c:${p2.cor}"><b>${esc(plabel(p2))}</b><span>Questão ${q2.n}${it2.l?' '+it2.l+')':''}</span></button>`).join('')}</div>`:''}</details>`};
+const simRank=p=>{const mine=[];p.qs.forEach(q=>q.it.forEach(it=>mine.push([q,it])));if(!mine.some(([q,it])=>it.sim&&it.sim.length))return'';
+ const vec=ps=>{const v={};ps.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>v[c]=(v[c]||0)+1)));return v};
+ const cos=(a,b)=>{let d=0,na=0,nb=0;for(const k in a){na+=a[k]*a[k];if(b[k])d+=a[k]*b[k]}for(const k in b)nb+=b[k]*b[k];return na&&nb?d/Math.sqrt(na*nb):0};
+ const V=vec(p),tot=mine.length;
+ const wt=(q,it)=>it.p?parseFloat(it.p.replace(',','.')):q.n===4?2.5:it.l==='d'?0.5:1,TW=mine.reduce((s,[q,it])=>s+wt(q,it),0);
+ const R=offi().map(x=>{const pairs=[];let ws=0;mine.forEach(([q,it])=>{let best=0;(it.sim||[]).forEach((sid,k)=>{const f=findItem(sid);if(f&&f[0]===x){pairs.push([q,it,f[1],f[2]]);best=Math.max(best,[1,.85,.7,.6,.5,.45][k]||.4)}});ws+=best*wt(q,it)});
+  const hit=new Set(pairs.map(r=>r[1])).size,c=cos(V,vec(x)),sc=Math.round(100*(0.7*ws/TW+0.3*c));
+  const shared=Object.keys(V).filter(k=>vec(x)[k]).sort((a,b)=>V[b]-V[a]).slice(0,5);return{x,pairs,hit,sc,shared}}).sort((a,b)=>b.sc-a.sc||b.hit-a.hit);
+ const row=(r,i)=>`<li class="rk${i<3?' top':''}" style="--c:${r.x.cor}"><span class="rn">${i+1}º</span><div class="rb"><div class="rh"><a href="#${r.x.id}"><b>${esc(plabel(r.x))}</b><small>${esc(r.x.sub)}</small></a><span class="rs"><i style="width:${r.sc}%"></i></span><b class="rp">${r.sc}%</b></div>
+  ${r.pairs.length?`<div class="rpairs">${r.pairs.map(([q,it,q2,it2])=>`<button type="button" class="pli" data-p="${r.x.id}" data-i="${itemId(r.x,q2,it2)}" style="--c:${r.x.cor}"><b>Questão ${q2.n}${it2.l?' '+it2.l+')':''}</b><span>≈ ${p.per==='revisão'?'revisão':'simulado'} ${q.n}${it.l?'('+it.l+')':''}</span></button>`).join('')}</div>`:'<p class="muted">Nenhuma questão igual; parecida só nos conceitos.</p>'}
+  <div class="rcs">${r.shared.map(k=>`<a href="#${k}">${esc(A().byId[k].t)}</a>`).join('')}</div></div></li>`;
+ return `<section class="box rank" id="ranking"><h2>Provas mais parecidas com ${p.per==='revisão'?'esta revisão':'este simulado'}</h2><p class="hint">Ranking das ${R.length} provas anteriores. A nota junta as questões correspondentes, pesadas pela pontuação típica de cada item e pelo quanto a questão é parecida (70%), com o quanto os conceitos cobrados coincidem (30%). Toque numa questão para abrir a resolução.</p>
+ <ol class="rkl">${R.slice(0,5).map(row).join('')}</ol>${R.length>5?`<details class="rkmore"><summary>Ver o ranking completo (${R.length} provas)</summary><ol class="rkl" start="6">${R.slice(5).map((r,i)=>row(r,i+5)).join('')}</ol></details>`:''}</section>`};
 function prova(el,id){const p=PROVAS.find(x=>x.id===id),ix=PROVAS.indexOf(p),prev=PROVAS[ix-1],next=PROVAS[ix+1];
+ const tabs=(p.img?[{k:'folha',t:'Folha da prova',imgs:[p.img]}]:[]).concat(p.tabs||[]);
  el.innerHTML=band(p.t,p.sub,p.cor,'<a class="back alt" href="#provas">todas as provas</a>')+
- `<div class="ptabs" role="tablist">${p.img?`<button type="button" class="on" data-tab="qs">Questões e resolução</button><button type="button" data-tab="folha">Folha da prova</button>`:''}<button type="button" class="ghost2" id="openall">Abrir todas as resoluções</button></div>
- ${p.img?`<section class="folha" id="tab-folha" hidden><figure class="paper"><img src="${p.img}" alt="Folha original da ${esc(p.t)} (${esc(p.sub)})" loading="lazy"></figure><p class="muted"><a href="${p.img}" target="_blank" rel="noopener">Abrir a imagem em tamanho real ↗</a></p></section>`:'<p class="note2">Simulado criado para treino, no formato das provas: não é prova oficial.</p>'}
- <div id="tab-qs">${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span><span class="qp">${q.p} pontos</span></div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
+ (p.intro?`<p class="lead">${esc(p.intro)}</p>`:'')+
+ `<div class="ptabs" role="tablist">${tabs.length?`<button type="button" class="on" data-tab="qs">Questões e resolução</button>${tabs.map(t=>`<button type="button" data-tab="${t.k}">${esc(t.t)}</button>`).join('')}`:''}<button type="button" class="ghost2" id="openall">Abrir todas as resoluções</button></div>
+ ${tabs.map(t=>`<section class="folha" id="tab-${t.k}" data-tabsec hidden>${t.pdf?`<p class="row"><a class="btn" href="${t.pdf}" target="_blank" rel="noopener">Abrir o PDF ↗</a></p>`:''}${t.cap?`<p class="muted">${esc(t.cap)}</p>`:''}${t.imgs.map((s,i)=>`<figure class="paper"><img src="${s}" alt="${esc(t.t)} · página ${i+1}" loading="lazy"></figure>`).join('<div style="height:26px"></div>')}${p.img?`<p class="muted"><a href="${p.img}" target="_blank" rel="noopener">Abrir a imagem em tamanho real ↗</a></p>`:''}</section>`).join('')}
+ ${!p.img&&p.per==='treino'?'<p class="note2">Simulado criado para treino, no formato das provas: não é prova oficial.</p>':''}
+ <div id="tab-qs" data-tabsec>${simRank(p)}${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span>${q.p?`<span class="qp">${q.p} pontos</span>`:''}</div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
   ${q.it.map(it=>{const iid=itemId(p,q,it);return `<div class="item" id="${iid}">${it.e?`<div class="ih">${it.l?`<span class="il">${it.l})</span>`:''}${it.p?`<span class="ipt">${it.p} pt</span>`:''}<div class="ie">${fmt(it.e)}</div></div>`:''}
-   <div class="ics">${cchips(it.cs)}</div>
-   <div class="row ibtn"><button type="button" class="btn ghost" data-a="dica">Dica</button><button type="button" class="btn alt" data-a="resp">Resposta</button><button type="button" class="btn" data-a="pp">Resolução passo a passo</button></div>
-   <div class="dica" hidden>${fmt(it.dica)}</div><div class="resp" hidden><b>Resposta:</b> ${fmt(it.r)}</div>
-   <div class="sol" hidden><ol class="steps">${it.s.map((s,i)=>`<li class="stp"${i?' hidden':''}><div class="sh2">${fmt(s[0])}</div><div class="sm">${fmt(s[1])}</div>${s[2]?`<div class="sc">${fmt(s[2])}</div>`:''}</li>`).join('')}</ol><div class="row"><button type="button" class="btn" data-a="next">Próximo passo ▶</button><button type="button" class="btn ghost" data-a="all">Mostrar tudo</button><span class="muted cnt"></span></div></div></div>`}).join('')}</section>`).join('')}</div>
+   <div class="ics"><span class="ixl">No mapa:</span>${cchips(it.cs)}</div>
+   <div class="row ibtn"><button type="button" class="btn ghost" data-a="dica">Dica</button><button type="button" class="btn alt" data-a="resp">Resposta</button><button type="button" class="btn" data-a="pp">Resolução passo a passo${it.m&&it.m.length>1?` · ${it.m.length} jeitos`:''}</button></div>
+   <div class="dica" hidden>${fmt(it.dica)}</div><div class="resp" hidden><b>Resposta:</b> ${fmt(it.r)}</div>${it.obs?`<p class="obs">${fmt(it.obs)}</p>`:''}
+   ${solHTML(it)}${extrasHTML(it,iid)}</div>`}).join('')}</section>`).join('')}</div>
  <nav class="nav2">${prev?`<a href="#${prev.id}"><small>◀ anterior</small><b>${esc(prev.t)}</b></a>`:'<a href="#provas"><small>◀ voltar</small><b>Todas as provas</b></a>'}${next?`<a href="#${next.id}" style="text-align:right"><small>próxima ▶</small><b>${esc(next.t)}</b></a>`:''}</nav>`;
- el.querySelectorAll('.ptabs [data-tab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('.ptabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#tab-folha').hidden=b.dataset.tab!=='folha';el.querySelector('#tab-qs').hidden=b.dataset.tab!=='qs'});
- const upd=sol=>{const st=[...sol.querySelectorAll('.stp')],v=st.filter(x=>!x.hidden).length;sol.querySelector('.cnt').textContent=v+' de '+st.length+' passos';sol.querySelector('[data-a=next]').disabled=v>=st.length;sol.querySelector('[data-a=all]').disabled=v>=st.length};
- el.querySelectorAll('.item').forEach(it=>{const sol=it.querySelector('.sol');upd(sol);it.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ el.querySelectorAll('.ptabs [data-tab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('.ptabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('[data-tabsec]').forEach(s=>s.hidden=s.id!=='tab-'+b.dataset.tab)});
+ const upd=m=>{const st=[...m.querySelectorAll('.stp')],v=st.filter(x=>!x.hidden).length;m.querySelector('.cnt').textContent=v+' de '+st.length+' passos';m.querySelector('[data-a=next]').disabled=v>=st.length;m.querySelector('[data-a=all]').disabled=v>=st.length};
+ el.querySelectorAll('.meth').forEach(upd);
+ VIEWS.bindProvaLinks(el);
+ el.querySelectorAll('.item').forEach(it=>{const sol=it.querySelector('.sol');it.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,m=b.closest('.meth');
   if(a==='dica')it.querySelector('.dica').hidden=!it.querySelector('.dica').hidden;
   if(a==='resp')it.querySelector('.resp').hidden=!it.querySelector('.resp').hidden;
   if(a==='pp'){sol.hidden=!sol.hidden;b.classList.toggle('on',!sol.hidden)}
-  if(a==='next'){const n=sol.querySelector('.stp[hidden]');if(n){n.hidden=false;n.classList.add('pop')}upd(sol)}
-  if(a==='all'){sol.querySelectorAll('.stp').forEach(x=>x.hidden=false);upd(sol)}})});
- el.querySelector('#openall').onclick=e=>{const open=e.target.dataset.o!=='1';e.target.dataset.o=open?'1':'';e.target.textContent=open?'Fechar todas as resoluções':'Abrir todas as resoluções';el.querySelectorAll('.item').forEach(it=>{it.querySelector('.resp').hidden=!open;const sol=it.querySelector('.sol');sol.hidden=!open;sol.querySelectorAll('.stp').forEach((x,i)=>x.hidden=open?false:i>0);upd(sol)})}}
+  if(a==='mt'){sol.querySelectorAll('.mt').forEach(x=>x.classList.toggle('on',x===b));sol.querySelectorAll('.mwrap').forEach((w,i)=>w.hidden=i!==+b.dataset.k)}
+  if(a==='next'&&m){const n=m.querySelector('.stp[hidden]');if(n){n.hidden=false;n.classList.add('pop')}upd(m)}
+  if(a==='all'&&m){m.querySelectorAll('.stp').forEach(x=>x.hidden=false);upd(m)}})});
+ el.querySelector('#openall').onclick=e=>{const open=e.target.dataset.o!=='1';e.target.dataset.o=open?'1':'';e.target.textContent=open?'Fechar todas as resoluções':'Abrir todas as resoluções';el.querySelectorAll('.item').forEach(it=>{it.querySelector('.resp').hidden=!open;const sol=it.querySelector('.sol');sol.hidden=!open;sol.querySelectorAll('.meth').forEach(m=>{m.querySelectorAll('.stp').forEach((x,i)=>x.hidden=open?false:i>0);upd(m)})})}}
 
 const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx};
 window.VIEWS={
@@ -156,7 +185,7 @@ window.VIEWS={
   el.querySelectorAll('.jump [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,0);
   if(window.__goto){const g=window.__goto;window.__goto=null;setTimeout(()=>go(g),80)}},
  provasFor(cid){const L=[];PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>{if(it.cs.includes(cid))L.push([p,q,it])})));if(!L.length)return'';
-  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(p.per==='treino'?'Simulado':p.per+' · '+p.t.replace('Prova 3 · ',''))}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`).join('')}</div></section>`},
+  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(plabel(p))}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`).join('')}</div></section>`},
  bindProvaLinks(root){root.querySelectorAll('.pli').forEach(b=>b.onclick=()=>{window.__goto=b.dataset.i;location.hash=b.dataset.p})},
  fmt
 };
