@@ -112,15 +112,17 @@ function treino(el){el.innerHTML=band('Treino interativo','calculadora · flashc
 const offi=()=>PROVAS.filter(p=>p.img);
 function provasIdx(el){const cnt={};offi().forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>cnt[c]=(cnt[c]||0)+1))));
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,14),mx=top[0][1];
- el.innerHTML=band('Provas do 3º estágio','2025.2 · com resolução comentada','var(--coral)')+
- `<p class="lead">As quatro provas do período (manhã, tarde e as duas reposições) com a folha original, as questões destacadas e a resolução passo a passo comentada. No fim, um simulado inédito no mesmo estilo.</p>
- <div class="pcards">${PROVAS.map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>
- <section class="box"><h2>Raio-x: o que mais caiu</h2><p class="hint">Quantos itens das 4 provas usam cada conceito. Toque para estudar o conceito.</p><div class="xr">${top.map(([c,n])=>{const s=A().sec(A().byId[c].sec);return `<a class="xb" href="#${c}"><span class="xl">${esc(A().byId[c].t)}</span><span class="xt"><i style="width:${n/mx*100}%;background:${s.c}"></i></span><b>${n}</b></a>`}).join('')}</div></section>
- <section class="box"><h2>O que se repete</h2><ul class="rep">
- <li><b>"λ autovalor de T ⇒ λ² autovalor de T∘T"</b> caiu igualzinho na manhã e na reposição da tarde. A tarde trouxe a versão com dois operadores: autovetor de T e de S ⇒ autovetor de T∘S.</li>
- <li>O operador <b>T(x, y, z) = (4x + y, x + 4y − 5z, 3z)</b> foi a questão 4 da tarde e da reposição da manhã: não diagonaliza.</li>
- <li>Os dados de <b>β, γ, F e ${fmt("[T]^β_γ")}</b> da questão 3 da manhã voltaram na questão 2 da reposição da tarde.</li>
- <li>Toda prova teve: um V ou F de linearidade/autovalor, uma questão de núcleo e imagem com M2×2, uma de matriz em bases não canônicas com composição, e uma de autovalores e diagonalização.</li></ul></section>`}
+ el.innerHTML=band('Provas do 3º estágio',`${offi().length} provas de 2023.2 a 2026.1 · com resolução comentada`,'var(--coral)')+
+ `<p class="lead">Todas as provas do 3º estágio que temos, de 2023.2 a 2026.1, com a folha original, as questões destacadas e a resolução passo a passo comentada. No fim, um simulado inédito no mesmo estilo.</p>
+ ${[...new Set(PROVAS.map(p=>p.per))].map(per=>`<h2 class="perh">${per==='treino'?'Para treinar':'Período '+esc(per)}</h2><div class="pcards">${PROVAS.filter(p=>p.per===per).map(p=>`<a class="pcard" href="#${p.id}" style="--c:${p.cor}"><span class="pt">${esc(p.t)}</span><span class="ps">${esc(p.sub)}</span><span class="pn">${p.qs.length} questões · ${p.qs.reduce((s,q)=>s+q.it.length,0)} itens resolvidos</span><span class="pgo">Abrir →</span></a>`).join('')}</div>`).join('')}
+ <section class="box"><h2>Raio-x: o que mais caiu</h2><p class="hint">Quantos itens das ${offi().length} provas usam cada conceito. Toque para estudar o conceito.</p><div class="xr">${top.map(([c,n])=>{const s=A().sec(A().byId[c].sec);return `<a class="xb" href="#${c}"><span class="xl">${esc(A().byId[c].t)}</span><span class="xt"><i style="width:${n/mx*100}%;background:${s.c}"></i></span><b>${n}</b></a>`}).join('')}</div></section>
+ <section class="box"><h2>O formato que se repete</h2><ul class="rep">
+ <li><b>Questão 1 (2 pontos):</b> V ou F. Quase sempre um item de "é linear?" (o defeito costuma ser um produto como xy, yz, a², y² ou uma constante, como em y + 1) e um de autovalor/autovetor (aplicar T no vetor ou testar p(λ) = 0).</li>
+ <li><b>Núcleo e imagem</b> com M2×2: base de um, dimensão do outro pelo teorema do núcleo e da imagem, e "é injetora/sobrejetora?".</li>
+ <li><b>Matriz em bases não canônicas:</b> achar T(x, y) a partir de [T]^β_γ, montar [T]^α_β e a composta [S∘T]^α_γ pelo produto.</li>
+ <li><b>Isomorfismo 2×2:</b> det ≠ 0 e T⁻¹ pelo atalho do professor (caiu em 2023.2, 2024.1, 2024.2, 2025.1 e 2026.1).</li>
+ <li><b>Última questão:</b> polinômio característico, autovalores e autoespaços em ℝ³. Três vezes caiu o tipo p(t) = t³ − c (T(x, y, z) = (8z, x, y), (3y, 9z, x) e (3z, 9x, y)), com um único autovalor real.</li>
+ <li><b>Repetições exatas:</b> a questão 2 da manhã de 2024.1 voltou na tarde de 2025.2; a T(x, y, z) = ${fmt("⟦2x−y x+z; 0 −y−z⟧")} da reposição de 2025.2 voltou na manhã de 2026.1; o "λ ⇒ λ² para T∘T" caiu duas vezes em 2025.2; e a transposição T(A) = Aᵗ caiu em 2025.1 (λ = 2, falso) e em 2025.2 (λ = 1, verdadeiro).</ul></section>`}
 const itemId=(p,q,it)=>`${p.id}-q${q.n}${it.l||''}`;
 function prova(el,id){const p=PROVAS.find(x=>x.id===id),ix=PROVAS.indexOf(p),prev=PROVAS[ix-1],next=PROVAS[ix+1];
  el.innerHTML=band(p.t,p.sub,p.cor,'<a class="back alt" href="#provas">todas as provas</a>')+
@@ -145,6 +147,7 @@ function prova(el,id){const p=PROVAS.find(x=>x.id===id),ix=PROVAS.indexOf(p),pre
 
 const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx};
 window.VIEWS={
+ isProva:h=>PROVAS.some(p=>p.id===h),
  has:h=>!!R[h]||PROVAS.some(p=>p.id===h),
  render(h,el){RO.forEach(r=>r.disconnect());RO=[];const p=PROVAS.find(x=>x.id===h);
   document.documentElement.style.setProperty('--c',p?p.cor:({apostila:'var(--green)',quadro:'var(--blue)',treino:'var(--orange)',provas:'var(--coral)'})[h]);
@@ -153,7 +156,7 @@ window.VIEWS={
   el.querySelectorAll('.jump [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,0);
   if(window.__goto){const g=window.__goto;window.__goto=null;setTimeout(()=>go(g),80)}},
  provasFor(cid){const L=[];PROVAS.forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>{if(it.cs.includes(cid))L.push([p,q,it])})));if(!L.length)return'';
-  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(p.t)}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`).join('')}</div></section>`},
+  return `<section class="box" id="s-prova"><h2>Caiu na prova</h2><p class="hint">Itens que usam este conceito, com resolução passo a passo:</p><div class="pl2">${L.map(([p,q,it])=>`<button type="button" class="pli" data-p="${p.id}" data-i="${itemId(p,q,it)}" style="--c:${p.cor}"><b>${esc(p.per==='treino'?'Simulado':p.per+' · '+p.t.replace('Prova 3 · ',''))}</b><span>Questão ${q.n}${it.l?' '+it.l+')':''}</span></button>`).join('')}</div></section>`},
  bindProvaLinks(root){root.querySelectorAll('.pli').forEach(b=>b.onclick=()=>{window.__goto=b.dataset.i;location.hash=b.dataset.p})},
  fmt
 };

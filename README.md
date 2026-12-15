@@ -12,7 +12,7 @@ Material de estudo interativo para o 3º estágio de Álgebra Linear I (aulas 20
 | **Apostila** | Todo o texto de estudo, aula por aula, com os exemplos do professor, receitas de prova e exercícios com gabarito. |
 | **Quadro** | As 8 aulas lado a lado com os exemplos em post-its, mapas mentais e o roteiro "diagonaliza ou não?". |
 | **Treino** | Calculadora de autovalores e diagonalização, visualizador 2D, flashcards, quiz, passo a passo e o jogo "linear ou não?". |
-| **Provas** | Provas do 3º estágio de 2025.2 (manhã, tarde e reposições) com a folha original, as questões destacadas e a resolução passo a passo comentada, além de um simulado inédito. |
+| **Provas** | 14 provas do 3º estágio, de 2023.2 a 2026.1, com a folha original, as questões destacadas e a resolução passo a passo comentada, além de um simulado inédito. |
 
 Tem vários temas de cor (claro, escuro, papel, quadro-negro e alto contraste) e funciona no celular.
 
@@ -46,7 +46,8 @@ views.js        apostila, quadro, treino e provas
 typeset.js      índices e expoentes (ex.: [T]^α_β, v1, (t − λ1)^l1) formatados em toda a página
 apostila.js     texto da apostila
 treino.js       flashcards, quiz e passo a passo
-provas.js       provas com resolução comentada
+provas.js       provas de 2025.2 com resolução comentada
+provas2.js      provas de 2023.2, 2024.1, 2024.2, 2025.1 e 2026.1
 provas/         imagens das folhas de prova
 ```
 

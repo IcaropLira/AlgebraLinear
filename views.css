@@ -116,3 +116,4 @@ sub,sup{font-size:.68em;line-height:0;position:relative}sub{vertical-align:-.28e
 sup sub{font-size:.8em;vertical-align:-.2em}
 .ix{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.02;margin:0 1px;position:relative;top:-.05em}
 .ix>span{display:block;text-align:left}
+h2.perh{font-size:clamp(26px,3vw,34px);color:var(--c);text-shadow:var(--ols),3px 3px 0 var(--o);margin:26px 0 14px}
