@@ -146,6 +146,32 @@ function slides(el){const S=window.SLIDES||[];const cur=+(sessionStorage.getItem
   deck.innerHTML=`<div class="shead"><h2>Aula ${x.aula} · ${esc(x.t)}</h2><a class="btn" href="https://www.youtube.com/watch?v=${x.vid}&list=${PROFPL}" target="_blank" rel="noopener">Assistir a aula ↗</a>${x.cs?`<div class="rcs">${x.cs.map(k=>A().byId[k]?`<a href="#${k}">${esc(A().byId[k].t)}</a>`:'').join('')}</div>`:''}</div>
   <div class="slist">${x.s.map((sl,i)=>`<article class="slide k-${sl.k||'p'}" id="sl-${x.aula}-${i+1}"><header><span>${esc(sl.h)}</span><small>${i+1}/${x.s.length}</small></header><div class="sbody">${sbody(sl.b)}</div><footer><span>Aula ${x.aula}</span><span>Álgebra Linear I</span>${sl.tm!=null?`<a href="https://www.youtube.com/watch?v=${x.vid}&t=${Math.floor(sl.tm)}s" target="_blank" rel="noopener">▶ ${mmss(sl.tm)} no vídeo</a>`:''}</footer></article>`).join('')}</div>`};
  el.querySelectorAll('.stabs button').forEach(b=>b.onclick=()=>draw(+b.dataset.a));draw(cur)}
+
+/* ---------- MAPA MENTAL DA REVISÃO ---------- */
+function roteiro(el){const R=window.ROTEIRO;if(!R){el.innerHTML='';return}const rev=PROVAS.find(p=>p.id==='revisao');const n=R.ramos.length;
+ const pos=R.ramos.map((r,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;return[50+37*Math.cos(a),50+38*Math.sin(a)]});
+ const listFor=r=>{const M=[];LISTS().forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>(it.rv||[]).forEach(([rid,g])=>{if(r.rev.includes(rid))M.push([p,q,it,g])}))));const seen=new Set();return M.sort((a,b)=>GR[b[3]]-GR[a[3]]).filter(([p,q,it])=>{const k=itemId(p,q,it);if(seen.has(k))return false;seen.add(k);return true}).slice(0,8)};
+ const aulaLink=a=>window.PROF&&PROF[a]?`<a class="vchip prof" href="https://www.youtube.com/watch?v=${PROF[a][0]}&list=${PROFPL}" target="_blank" rel="noopener">▶ Aula ${a} · ${esc(PROF[a][1].replace(/^.*Aula \d+:\s*/,''))}</a>`:'';
+ el.innerHTML=band('Mapa mental da revisão','7 tipos de questão · o que fazer em cada um','var(--green)','<a class="back alt" href="#revisao">aula de revisão</a>')+
+ `<p class="lead">Um roteiro para resolver cada questão da revisão: como saber se T é injetora, sobrejetora ou isomorfismo, como achar as bases do núcleo e da imagem, a inversa, a matriz numa base β e γ, a composição e a base de autovetores. Toque num ramo para ver o passo a passo com o exemplo da revisão.</p>
+ <div class="rmap" id="rmap"><svg class="rmlines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pos.map(([x,y],i)=>`<line x1="50" y1="50" x2="${x}" y2="${y}" style="stroke:${R.ramos[i].cor}"/>`).join('')}</svg>
+ <div class="rmc"><b>${esc(R.centro)}</b><span>${esc(R.sub)}</span></div>
+ ${R.ramos.map((r,i)=>`<button type="button" class="rmn" data-g="${r.id}" style="--c:${r.cor};left:${pos[i][0]}%;top:${pos[i][1]}%"><b>${fmt(r.curto)}</b><span>${fmt(r.chave)}</span></button>`).join('')}</div>
+ <section class="box" id="rm-rec"><h2>Como reconhecer a questão</h2><div class="rmrec">${R.reconhecer.map(([f,id])=>{const r=R.ramos.find(x=>x.id===id);return `<button type="button" class="rmr" data-g="${id}" style="--c:${r.cor}"><span>${fmt(f)}</span><b>→ ${fmt(r.curto)}</b></button>`}).join('')}</div></section>
+ ${R.ramos.map((r,i)=>{const L=listFor(r);return `<section class="box rmcard" id="rm-${r.id}" style="--c:${r.cor}"><div class="rmh"><span class="rmi">${i+1}</span><h2>${fmt(r.t)}</h2></div>
+  <p class="rmq"><b>Quando cai:</b> ${fmt(r.quando)}</p>
+  <div class="rmgrid"><div><h3>Passo a passo</h3><ol class="rmsteps">${r.passos.map(x=>`<li>${fmt(x)}</li>`).join('')}</ol></div>
+  <div><h3>Atalhos e pegadinhas</h3><ul class="rmtips">${r.atalhos.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div></div>
+  <div class="rmex"><h3>Na revisão · ${esc(r.ex.t)}</h3><div class="sbody">${sbody(r.ex.b)}</div></div>
+  <div class="rmlinks"><div><span class="ixl">Resolução completa:</span><div class="pl2">${r.rev.map(rid=>{const f=findItem(rid);return f?`<button type="button" class="pli" data-p="revisao" data-i="${rid}" style="--c:var(--green)"><b>Revisão ${rvLabel(f)}</b><span>passo a passo e outros métodos</span></button>`:''}).join('')}</div></div>
+  ${L.length?`<div><span class="ixl">Treinar nas listas:</span><div class="pl2">${L.map(([p,q,it,g])=>`<button type="button" class="pli rvchip g${GR[g]}" data-p="${p.id}" data-i="${itemId(p,q,it)}"><b>${esc(p.t)} · ${q.n}${it.l?' '+it.l+')':''}</b><span>${esc(g)}</span></button>`).join('')}</div></div>`:''}
+  <div><span class="ixl">No mapa:</span><div class="rcs">${r.cs.map(k=>A().byId[k]?`<a href="#${k}">${esc(A().byId[k].t)}</a>`:'').join('')}</div></div>
+  <div><span class="ixl">Vídeos do professor:</span><div class="vchips">${r.aulas.map(aulaLink).join('')}</div></div></div>
+  <p class="row"><a class="btn alt" href="#roteiro" data-top="1">▲ voltar ao mapa</a></p></section>`}).join('')}`;
+ const go=id=>{const t=el.querySelector('#rm-'+id);if(!t)return;t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')};
+ el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
+ el.querySelectorAll('[data-top]').forEach(a=>a.onclick=e=>{e.preventDefault();el.querySelector('#rmap').scrollIntoView({behavior:'smooth',block:'center'})});
+ VIEWS.bindProvaLinks(el)}
 /* ---------- PROVAS ---------- */
 const offi=()=>PROVAS.filter(p=>p.img&&p.per!=='treino'&&p.per!=='revisão');
 function provasIdx(el){const cnt={};offi().forEach(p=>p.qs.forEach(q=>q.it.forEach(it=>it.cs.forEach(c=>cnt[c]=(cnt[c]||0)+1))));
@@ -192,7 +218,7 @@ function prova(el,id){const p=PROVAS.find(x=>x.id===id),isL=p.per==='lista',G=PR
  `<div class="ptabs" role="tablist">${tabs.length?`<button type="button" class="on" data-tab="qs">Questões e resolução</button>${tabs.map(t=>`<button type="button" data-tab="${t.k}">${esc(t.t)}</button>`).join('')}`:''}<button type="button" class="ghost2" id="openall">Abrir todas as resoluções</button></div>
  ${tabs.map(t=>`<section class="folha" id="tab-${t.k}" data-tabsec hidden>${t.pdf?`<p class="row"><a class="btn" href="${t.pdf}" target="_blank" rel="noopener">Abrir o PDF ↗</a></p>`:''}${t.cap?`<p class="muted">${esc(t.cap)}</p>`:''}${t.imgs.map((s,i)=>`<figure class="paper"><img src="${s}" alt="${esc(t.t)} · página ${i+1}" loading="lazy"></figure>`).join('<div style="height:26px"></div>')}${p.img?`<p class="muted"><a href="${p.img}" target="_blank" rel="noopener">Abrir a imagem em tamanho real ↗</a></p>`:''}</section>`).join('')}
  ${!p.img&&p.per==='treino'?'<p class="note2">Simulado criado para treino, no formato das provas: não é prova oficial.</p>':''}
- <div id="tab-qs" data-tabsec>${simRank(p)}${p.id==='revisao'?listBox():''}${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span>${q.p?`<span class="qp">${q.p} pontos</span>`:''}</div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
+ <div id="tab-qs" data-tabsec>${p.id==='revisao'?'<a class="rmbanner" href="#roteiro"><b>🧠 Mapa mental da revisão</b><span>O que fazer em cada tipo de questão: injetora, sobrejetora, isomorfismo, bases do núcleo e da imagem, T⁻¹, [T]^β_γ, T ∘ T e base de autovetores.</span><i>Abrir →</i></a>':''}${simRank(p)}${p.id==='revisao'?listBox():''}${p.qs.map(q=>`<section class="qcard" style="--c:${p.cor}"><div class="qh"><span class="qn">${q.n}</span>${q.p?`<span class="qp">${q.p} pontos</span>`:''}</div><div class="qe">${fmt(q.e)}</div>${q.nota?`<p class="qnota">${esc(q.nota)}</p>`:''}
   ${q.it.map(it=>{const iid=itemId(p,q,it);return `<div class="item" id="${iid}">${it.e?`<div class="ih">${it.l?`<span class="il">${it.l})</span>`:''}${it.p?`<span class="ipt">${it.p} pt</span>`:''}<div class="ie">${fmt(it.e)}</div></div>`:''}
    ${it.rv?`<div class="rvb">${it.rv.map(([rid,g])=>{const f=findItem(rid);return f?`<button type="button" class="pli rvchip g${GR[g]}" data-p="${f[0].id}" data-i="${rid}"><b>≈ Revisão ${f[1].n}${f[2].l?'('+f[2].l+')':''}</b><span>${esc(g)}</span></button>`:''}).join('')}</div>`:''}
    <div class="ics"><span class="ixl">No mapa:</span>${cchips(it.cs)}</div>
@@ -213,13 +239,13 @@ function prova(el,id){const p=PROVAS.find(x=>x.id===id),isL=p.per==='lista',G=PR
   if(a==='all'&&m){m.querySelectorAll('.stp').forEach(x=>x.hidden=false);upd(m)}})});
  el.querySelector('#openall').onclick=e=>{const open=e.target.dataset.o!=='1';e.target.dataset.o=open?'1':'';e.target.textContent=open?'Fechar todas as resoluções':'Abrir todas as resoluções';el.querySelectorAll('.item').forEach(it=>{it.querySelector('.resp').hidden=!open;const sol=it.querySelector('.sol');sol.hidden=!open;sol.querySelectorAll('.meth').forEach(m=>{m.querySelectorAll('.stp').forEach((x,i)=>x.hidden=open?false:i>0);upd(m)})})}}
 
-const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx,listas:listasIdx,slides:slides};
+const R={apostila:apostila,quadro:quadro,treino:treino,provas:provasIdx,listas:listasIdx,slides:slides,roteiro:roteiro};
 window.VIEWS={
  isProva:h=>PROVAS.some(p=>p.id===h),
  has:h=>!!R[h]||PROVAS.some(p=>p.id===h),
  render(h,el){RO.forEach(r=>r.disconnect());RO=[];const p=PROVAS.find(x=>x.id===h);
-  document.documentElement.style.setProperty('--c',p?p.cor:({apostila:'var(--green)',quadro:'var(--blue)',treino:'var(--orange)',provas:'var(--coral)',listas:'var(--blue)',slides:'var(--purple)'})[h]);
-  document.title=(p?p.t:({apostila:'Apostila',quadro:'Quadro',treino:'Treino',provas:'Provas',listas:'Listas',slides:'Slides do professor'})[h])+' · Álgebra Linear I';
+  document.documentElement.style.setProperty('--c',p?p.cor:({apostila:'var(--green)',quadro:'var(--blue)',treino:'var(--orange)',provas:'var(--coral)',listas:'var(--blue)',slides:'var(--purple)',roteiro:'var(--green)'})[h]);
+  document.title=(p?p.t:({apostila:'Apostila',quadro:'Quadro',treino:'Treino',provas:'Provas',listas:'Listas',slides:'Slides do professor',roteiro:'Mapa mental da revisão'})[h])+' · Álgebra Linear I';
   if(p)prova(el,h);else R[h](el);
   el.querySelectorAll('.jump [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.scrollTo(0,0);
   if(window.__goto){const g=window.__goto;window.__goto=null;setTimeout(()=>go(g),80)}},

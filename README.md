@@ -13,6 +13,7 @@ Material de estudo interativo para o 3º estágio de Álgebra Linear I (aulas 20
 | **Quadro** | As 8 aulas lado a lado com os exemplos em post-its, mapas mentais e o roteiro "diagonaliza ou não?". |
 | **Treino** | Calculadora de autovalores e diagonalização, visualizador 2D, flashcards, quiz, passo a passo e o jogo "linear ou não?". |
 | **Revisão** | Aula de revisão de 15/12/2026 com a folha no estilo das provas (PDF), resolução comentada passo a passo com abas de outros métodos, as anotações do professor, vídeos do professor e da professora por questão, ranking das provas mais parecidas e dois simulados com gabarito. |
+| **Mapa mental da revisão** | Roteiro do que fazer em cada tipo de questão da revisão (injetora, sobrejetora, isomorfismo, bases do núcleo e da imagem, T⁻¹, [T]^β_γ, T ∘ T e base de autovetores), com passo a passo, atalhos, exemplo e links. |
 | **Listas** | Listas 5, 6 e 7 completas (60 questões, 135 itens) com a folha em PDF, o gabarito e cada item resolvido passo a passo, com o jeito do professor e outros métodos. Inclui "As melhores da lista": as questões mais parecidas com a aula de revisão, em ranking e separadas por item da revisão. |
 | **Slides** | Slides das videoaulas do professor (aulas 20 a 27) transcritos, com link para o trecho de cada um no vídeo. |
 | **Provas** | 14 provas do 3º estágio, de 2023.2 a 2026.1, com a folha original, as questões destacadas e a resolução passo a passo comentada, além de um simulado inédito. |
@@ -57,6 +58,7 @@ revisao/        folhas da revisão e dos simulados (PDF e imagens)
 listas.js       listas 5, 6 e 7 com resolução comentada
 listas/         folhas das listas (PDF e imagens)
 slides.js       slides das aulas 20 a 27 transcritos
+roteiro.js      mapa mental da revisão
 ```
 
 ## Créditos

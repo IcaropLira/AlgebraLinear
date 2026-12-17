@@ -195,6 +195,7 @@ a.vd:hover,a.vd:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 
 <script src="revisao.js"></script>
 <script src="listas.js"></script>
 <script src="slides.js"></script>
+<script src="roteiro.js"></script>
 <script src="views.js"></script>
 <script src="typeset.js"></script>
 <script>
@@ -275,7 +276,7 @@ function show(id){const c=byId[id];if(cmRO){cmRO.disconnect();cmRO=null}view.sty
  if(x.q){const fb=document.getElementById('qfb'),ops=art.querySelectorAll('.quiz .op');ops.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===x.q[2];ops.forEach(o=>{o.disabled=true;if(+o.dataset.i===x.q[2])o.classList.add('right')});if(!ok)b.classList.add('wrong');fb.innerHTML=(ok?'<b>Isso!</b> ':'<b>Quase.</b> ')+esc(x.q[3])+' <button type="button" class="btn ghost" id="qre">Tentar de novo</button>';document.getElementById('qre').onclick=()=>{ops.forEach(o=>{o.disabled=false;o.classList.remove('right','wrong')});fb.textContent=''}})}
 }
 const view=document.getElementById('view');
-const setNav=h=>{const v=window.VIEWS&&VIEWS.has(h)?(h==='revisao'?'revisao':/^lista-/.test(h)?'listas':VIEWS.isProva(h)?'provas':h):(byId[h]?'x':'');document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
+const setNav=h=>{const v=window.VIEWS&&VIEWS.has(h)?(h==='revisao'||h==='roteiro'?'revisao':/^lista-/.test(h)?'listas':VIEWS.isProva(h)?'provas':h):(byId[h]?'x':'');document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
 const route=()=>{const h=decodeURIComponent(location.hash.slice(1));setNav(h);if(window.VIEWS&&VIEWS.has(h)){if(cmRO){cmRO.disconnect();cmRO=null}map.style.display='none';art.style.display='none';view.style.display='block';VIEWS.render(h,view);return}show(h)};window.addEventListener('hashchange',route);route();
 const sk=document.getElementById('skin');let sv='auto';try{sv=localStorage.getItem('al-skin')||'auto'}catch(e){}sk.value=sv;
 sk.onchange=()=>{const v=sk.value,y=window.scrollY;if(v==='auto')document.documentElement.removeAttribute('data-skin');else document.documentElement.setAttribute('data-skin',v);try{localStorage.setItem('al-skin',v)}catch(e){}if(art.style.display==='block'||view.style.display==='block'){route();window.scrollTo(0,y)}};
